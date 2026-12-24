@@ -158,6 +158,25 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
 #toast div{background:linear-gradient(180deg,#262d39f2,#141920f2);border-color:var(--gold3);border-radius:6px}
 #modalBox{border:2px solid var(--gold3);border-radius:8px;box-shadow:0 0 0 4px #1a1510,0 0 0 5px var(--gold3),0 14px 40px #000}
 #modalBox h2{font-family:"Noto Serif KR",serif;color:#7a2a1f;border-bottom:1px solid var(--line);padding-bottom:6px}
+
+#rbtns{display:inline-flex;gap:4px;margin-right:2px}.rbtn{position:relative;width:36px;height:36px;border-radius:6px;border:1px solid var(--gold3);background:linear-gradient(180deg,#2a3240,#171c25);color:var(--ptxt);font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:inset 0 1px 0 #ffffff14,0 2px 6px #000a}.rbtn:hover{border-color:var(--gold)}.rbtn .ic{width:22px;height:22px}.rdot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#e0442f;box-shadow:0 0 0 1.5px #171c25}
+#rtip{position:fixed;z-index:60;display:none;align-items:flex-start;gap:8px;background:#1b1f27;color:#eadfc6;border:1px solid var(--gold3);border-radius:6px;padding:7px 9px;font-size:12.5px;line-height:1.45;box-shadow:0 4px 14px #000a}
+#rtip .rti{flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--gold);background:#2d3442;color:#f0d38a;font:italic 700 12px Georgia,serif;cursor:pointer;padding:0;line-height:18px}#rtip .rti:hover{background:var(--gold3);color:#1b1f27}
+.trc{cursor:help}
+.encq{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:6px;border:1px solid #b9a27a;background:#fffaf0;font-size:14px;margin:2px 0 6px}.encCats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.encCats .on{background:var(--gold3);color:#1b1f27}
+.encrow{text-align:left}.encBody p{line-height:1.65;margin:6px 0}
+.gwrap{background:radial-gradient(circle,#2b2f38 0,#191c22 70%);border-radius:8px;border:1px solid var(--gold3);padding:4px;margin-bottom:8px}.gweb{width:100%;display:block}
+@keyframes gp{0%,100%{opacity:1}50%{opacity:.45}}.gpulse{animation:gp 1.4s infinite}
+.gbar{height:6px;background:#0002;border-radius:3px;overflow:hidden;margin:3px 0}.gbar i{display:block;height:100%}
+.perk{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #c9b68e;border-radius:6px;padding:7px 9px;margin:5px 0;background:#fffaf033}.perk.own{background:#fff6dc;border-width:2px}
+.evimg{width:100%;display:block;border-radius:6px;margin:4px 0 10px;border:1px solid #3a2f22}
+.siegev{width:100%;display:block;border-radius:6px;border:1px solid #8a7a5a;margin-bottom:6px}
+.bwrap{display:flex;gap:8px}.bside{flex:1;border:1px solid;border-left-width:4px;border-radius:6px;padding:6px 8px;background:#fffaf055}
+.card.sc.tut{min-width:150px}.card.sc.tut.off{opacity:.45;cursor:not-allowed}
+#tutBox{background:linear-gradient(180deg,#232a36,#161a21);border:1px solid var(--gold3);border-radius:8px;padding:9px 11px;color:#eadfc6;font-size:12.5px;max-width:250px;box-shadow:0 4px 14px #000a;pointer-events:auto}
+#tutBox .tt{display:flex;justify-content:space-between;color:#e2c27a;gap:8px}#tutBox .tdots{display:flex;gap:3px;margin:5px 0}#tutBox .tdots i{flex:1;height:4px;border-radius:2px;background:#ffffff22}#tutBox .tdots i.d{background:#8fbf6a}#tutBox .tdots i.c{background:#e2c27a}
+#tutBox .tg{font-weight:700;font-size:14px;margin:4px 0 2px}#tutBox .td{line-height:1.5;opacity:.9}#tutBox .tr{margin-top:5px;color:#9fd08a;font-size:11.5px}
+@media (max-width:720px){#rbtns{position:fixed;top:54px;right:46px;flex-direction:column}.rbtn{width:32px;height:32px}#tutBox{max-width:200px;font-size:11.5px;padding:7px 9px}#tutBox .tg{font-size:13px}}
 </style>
 </head>
 <body>
@@ -190,7 +209,7 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
    <div class="tog" data-tip="타일에 마우스를 올린 뒤 정보가 뜨기까지 걸리는 시간"><div><b>정보 표시 지연 · <span id="sHovVal">0.2초</span></b></div><input type="range" id="sHov" min="0" max="1500" step="50" value="200" style="width:140px"></div>
    <div class="tog" data-tip="마우스를 올렸을 때 타일 코드·칸 번호·좌표도 함께 보인다"><div><b>디버그 모드</b></div><div class="sw" id="swDbg"></div></div>
   </div>
-  <div style="display:flex;gap:8px;align-items:stretch;margin-top:10px"><button class="btn prim" style="flex:1;font-size:17px;padding:12px" id="bStart">시작하기</button><div class="tog" style="margin:0;padding:8px 12px" data-tip="조작법과 기본 규칙 안내"><b style="margin-right:8px">튜토리얼</b><div class="sw on" id="swTut"></div></div></div>
+  <div style="display:flex;gap:8px;align-items:stretch;margin-top:10px"><button class="btn prim" style="flex:1;font-size:17px;padding:12px" id="bStart">시작하기</button><div class="tog" style="margin:0;padding:8px 12px" data-tip="켜면 튜토리얼 시나리오만 보인다"><b style="margin-right:8px">튜토리얼</b><div class="sw" id="swTut"></div></div></div>
 </div></div>
 <script>
 'use strict';
@@ -678,12 +697,12 @@ placeTribes();linkTowns();buildRoads();initRec();
 let PL=null,ME=null; // 플레이어 상태, 플레이어 인물
 function age(c){return G.y-c.born}
 function stat(c,k){let v=c.st[STATS.indexOf(k)];for(const cat of ['선천','성격','육체'])for(const t of c.tr[cat]){const e=TRAITS[t]&&TRAITS[t][1][k];if(e)v+=e}
- if(c===ME&&PL){for(const it of PL.items.filter(i=>i.eq))v+=(it.e[k]||0);for(const it of PL.decor)v+=(it.e[k]||0);for(const s of PL.servants)v+=(SERV[s].e[k]||0)}
+ if(c===ME&&PL){v+=pkSt(k);for(const it of PL.items.filter(i=>i.eq))v+=(it.e[k]||0);for(const it of PL.decor)v+=(it.e[k]||0);for(const s of PL.servants)v+=(SERV[s].e[k]||0)}
  return Math.max(0,Math.round(v))}
 function hasTrait(c,t){return c.tr[TRAITS[t][0]].includes(t)}
 function addTrait(c,t){if(hasTrait(c,t))return;c.tr[TRAITS[t][0]].push(t);if(c===ME)news(`새 특성 획득: <b>${t}</b> (${TRAITS[t][2]})`,true)}
 function remTrait(c,t){const a=c.tr[TRAITS[t][0]];const i=a.indexOf(t);if(i>=0){a.splice(i,1);if(c===ME)news(`특성 소멸: ${t}`,true)}}
-function gainXp(k,n){PL.xp[k]=(PL.xp[k]||0)+n;while(PL.xp[k]>=10){PL.xp[k]-=10;ME.st[STATS.indexOf(k)]++;sfx('level');news(`${k} 능력치가 올랐다 (${stat(ME,k)})`,true)}}
+function gainXp(k,n){n*=1+pk('xp');PL.xp[k]=(PL.xp[k]||0)+n;while(PL.xp[k]>=10){PL.xp[k]-=10;ME.st[STATS.indexOf(k)]++;sfx('level');news(`${k} 능력치가 올랐다 (${stat(ME,k)})`,true)}}
 function dateStr(){const Y=G.y;const era=Y===184?(G.m<12?'광화 7년':'중평 원년'):Y<=189?'중평 '+(Y-183)+'년':Y<=193?'초평 '+(Y-189)+'년':Y<=195?'흥평 '+(Y-193)+'년':'건안 '+(Y-195)+'년';if(innerWidth<720)return`${G.y}.${G.m}.${G.d} ${String(G.hour).padStart(2,'0')}시 ${isDay()?'☀':'☾'}`;return`${G.y}년 ${G.m}월 ${G.d}일 ${String(G.hour).padStart(2,'0')}시 ${isDay()?'☀':'☾'}`+` <span class="mut">${era}</span>`}
 function isDay(){return G.hour>=6&&G.hour<18}
 function josa(s){return String(s).replace(/([가-힣])((?:<\/b>)?)(이\(가\)|을\(를\)|와\(과\)|과\(와\)|은\(는\)|\(으\)로)/g,(m,ch,tag,j)=>{const code=ch.charCodeAt(0)-0xAC00;const jong=code%28;const has=jong!==0;let r;
@@ -743,7 +762,7 @@ const SPRINT_MIN=30,HORSE_MAX=100;
 function newHorse(n,famed){return{n:n||pick(['적갈마','청총마','백마','흑마','황표마','오추마']),sta:HORSE_MAX,famed:!!famed}}
 function remDays(tr){let d=-tr.prog;for(let i=tr.i;i<tr.path.length-1;i++)d+=stepDays(tr.path[i],tr.path[i+1],tr.mode);return Math.max(0,d)}
 function eta(T){const per=12+(G.nightMove?7.2:0);const hrs=Math.max(1,Math.round(T*12/per*24));const d=Math.floor(hrs/24),h=hrs%24;return d?`${d}일${h?' '+h+'시간':''}`:`${h}시간`}
-function moveRate(isPl){return isDay()?1/12:(isPl&&G.nightMove?.6/12:0)}
+function moveRate(isPl){return (isDay()?1/12:(isPl&&G.nightMove?.6/12:0))*(isPl&&PL?1+pk('mv'):1)}
 
 // ================= 군대 =================
 const COMP={yt:{창:.5,검:.3,활:.15,기병:.05},gen:{창:.34,검:.21,활:.24,기병:.15,보급:.04,군악대:.02},mil:{창:.6,검:.25,활:.15},vol:{창:.5,검:.4,활:.1},reg:{기병:.3,창:.3,검:.19,활:.18,군악대:.03}};
@@ -756,8 +775,8 @@ function estTxt(a){const [lo,hi]=estRange(a);return`약 ${fmtN(lo)}~${fmtN(hi)}`
 function nearArmy(a){return a.cell===PL.loc||cells[PL.loc].nb.includes(a.cell)}
 function armyAt(cell){return G.armies.filter(a=>a.cell===cell)}
 function plArmy(){return PL.army!=null?G.armies.find(a=>a.id===PL.army):null}
-function armyPower(a){const cm=C[a.cmd];let p=a.troops*(.6+(cm?stat(cm,'통솔'):8)/25)*a.morale*a.q;if(a.adv&&C[a.adv])p*=1+stat(C[a.adv],'지능')/200;
- if(a.fac==='pl'){let b=0;for(const id of PL.companions){const x=C[id];b+=stat(x,'기량')/100;if(stat(x,'기량')>=18)b+=.3}p*=1+b}
+function armyPower(a){const cm=C[a.cmd];let p=a.troops*(.6+(cm?stat(cm,'통솔'):8)/25)*a.morale*a.q;if(a.adv&&C[a.adv])p*=1+stat(C[a.adv],'지능')/200*(a.fac==='pl'||a.sub?1+pk('adv'):1);
+ if(a.fac==='pl'){let b=0;for(const id of PL.companions){const x=C[id];b+=stat(x,'기량')/100;if(stat(x,'기량')>=18)b+=.3}p*=(1+b)*(1+pk('pow'))}
  return p}
 function hostile(a,b){return (a.fac==='yt')!==(b.fac==='yt')}
 function threatNear(gid){const g=GUN[gid];for(const a of G.armies){if(a.fac!=='yt')continue;const ag=cells[a.cell].gun;if(ag===gid||g.adj.has(ag))return true}return false}
@@ -876,9 +895,9 @@ function battles(resolve){
   if(!resolve)continue;
   const eng=han.reduce((s,a)=>s+(a.engines||0),0);const def2=1+(def-1)*Math.max(0,1-eng*.12);const pY=yt.reduce((s,a)=>s+armyPower(a),0)*(yt[0].raid>0?def2:1),pH=han.reduce((s,a)=>s+armyPower(a),0);
   const lossY=pH*.0225*(.8+.4*R()),lossH=pY*.0225*(.8+.4*R());
-  const dist=(arr,loss)=>{const tot=arr.reduce((s,a)=>s+a.troops,0);for(const a of arr){const l=loss*a.troops/tot;a.troops=Math.max(0,a.troops-l);a.morale=clamp(a.morale-((l/Math.max(1,a.troops))*(a.fac==='yt'?2:1)+.0075)*(1-(a.comp.군악대||0)*8),0,1)}};
+  const dist=(arr,loss)=>{const tot=arr.reduce((s,a)=>s+a.troops,0);for(const a of arr){const l=loss*a.troops/tot;a.troops=Math.max(0,a.troops-l);a.morale=clamp(a.morale-((l/Math.max(1,a.troops))*(a.fac==='yt'?2:1)+.0075)*(1-(a.comp.군악대||0)*8)*(a.fac==='pl'?1-pk('mor'):1),0,1)}};
   dist(yt,lossY);dist(han,lossH);
-  if(plIn){PL.battleLoss=(PL.battleLoss||0)+lossY;const r=pH/Math.max(1,pY);if(r<.7&&!plIn.warned){plIn.warned=true;G.play=false;toastMsg('⚠ 전세가 불리하다! 상태창이나 군세 정보에서 후퇴할 수 있다');updTop()}}
+  if(plIn){goalXp('battleDay',3);PL.battleLoss=(PL.battleLoss||0)+lossY;const r=pH/Math.max(1,pY);if(r<.7&&!plIn.warned){plIn.warned=true;G.play=false;toastMsg('⚠ 전세가 불리하다! 상태창이나 군세 정보에서 후퇴할 수 있다');updTop()}}
   for(const a of [...yt,...han]){if(a.troops<150||a.morale<.15)rout(a,a.fac==='yt'?han:yt)}
  }
 }
@@ -888,11 +907,11 @@ function rout(a,enemies){
  if(!big){removeArmy(a);news(`<b>${a.name}</b>이(가) 궤멸했다.`,a.fac==='pl'||win.some(e=>e.fac==='pl'),a.fac==='pl'||win.some(e=>e.fac==='pl')?null:{cell:a.cell,chars:[a.cmd]});if(a.fac==='yt'){const cm=C[a.cmd];if(cm&&a.cmd!=='zhangjiao'&&R()<.6){cm.alive=false;news(`${cm.name}이(가) 전사했다.`,false,{cell:a.cell,chars:[a.cmd]})}}}
  else{a.morale=.45;a.rout=6;const c=cells[a.cell];const opts=c.nb.filter(n=>isFinite(TER[cells[n].terr].cost));if(opts.length){const n=pick(opts);a.cell=n;a.travel=null;if(a.fac==='pl'){PL.loc=n;PL.travel=null}}news(`${a.name}이(가) 패주했다.`,a.fac==='pl'||win.some(e=>e.fac==='pl'),a.fac==='pl'||win.some(e=>e.fac==='pl')?null:{cell:a.cell,chars:[a.cmd]})}
  win.forEach(e=>{if(!G.armies.some(x=>x.cell===e.cell&&hostile(x,e)&&x.rout<=0))e.battle=null});
- if(a.fac==='pl'){PL.army=big?a.id:null;if(!big){PL.flags.lost=(PL.flags.lost||0)+1;PL.prestige=Math.max(0,PL.prestige-5);const r=R();if(r<.12)addTrait(ME,'중상');else if(r<.4)addTrait(ME,'상처')}}
+ if(a.fac==='pl'){PL.army=big?a.id:null;if(!big){PL.flags.lost=(PL.flags.lost||0)+1;PL.prestige=Math.max(0,PL.prestige-5);const r=R()/(1-pk('wound')+1e-9);if(r<.12)addTrait(ME,'중상');else if(r<.4)addTrait(ME,'상처')}}
  if(a.fac==='yt'&&win.some(e=>e.fac==='pl'))victory(a);
  if(a.fac==='yt'&&a.cmd==='bocai'&&!big)G.flags.bocaiDead=true;
 }
-function victory(enemy){sfx('win');PL.wins++;PL.house=(PL.house||0)+2;const gain=Math.round(6+(PL.battleLoss||0)/400);PL.battleLoss=0;PL.prestige+=gain;gainXp('통솔',4);news(`전투에서 승리했다! 명성 +${gain}`,true);if(PL.wins>=3)addTrait(ME,'역전의 용사');if(R()<.12)addTrait(ME,'상처');
+function victory(enemy){sfx('win');PL.wins++;PL.house=(PL.house||0)+2;const gain=Math.round(6+(PL.battleLoss||0)/400);PL.battleLoss=0;PL.prestige+=gain;gainXp('통솔',4);goalXp('battleWin',25);news(`전투에서 승리했다! 명성 +${gain}`,true);if(PL.wins>=3)addTrait(ME,'역전의 용사');if(R()<.12*(1-pk('wound')))addTrait(ME,'상처');
  checkHist()}
 function battleStart(pa,ya){sfx('drum');
  G.play=false;updTop();const yc=C[ya.cmd];const ys=G.armies.filter(x=>x.cell===pa.cell&&x.fac==='yt');const duelers=PL.companions.map(i=>C[i]).filter(x=>stat(x,'기량')>=15);
@@ -904,8 +923,8 @@ function battleStart(pa,ya){sfx('drum');
  showEvent('전투 개시',`<b>${cells[pa.cell].name}</b>에서 ${ys.map(x=>`${x.name}(${fmtN(x.troops)}명)`).join(', ')}과 맞닥뜨렸다.<br>아군 ${fmtN(pa.troops)}명, 사기 ${Math.round(pa.morale*100)}%.`,opts);
 }
 function plRetreat(){const pa=plArmy();if(!pa)return;const opts=cells[pa.cell].nb.filter(n=>isFinite(TER[cells[n].terr].cost)&&!G.armies.some(a=>a.cell===n&&a.fac==='yt'));const n=opts.length?pick(opts):pick(cells[pa.cell].nb.filter(n=>isFinite(TER[cells[n].terr].cost)));pa.battle=null;pa.warned=false;pa.morale=Math.max(.1,pa.morale-.1);pa.cell=n;PL.loc=n;PL.travel=null;pa.rout=3;G.armies.forEach(a=>{if(a.battle&&!G.armies.some(b=>b.cell===a.cell&&hostile(a,b)))a.battle=null});toastMsg('후퇴했다');updTop();dirty=true}
-function duel(a,b,ya){const pa=stat(a,'기량'),pb=stat(b,'기량');const p=clamp(.5+(pa-pb)*.06,.05,.97);
- if(R()<p){b.alive=false;ya.morale=Math.max(.05,ya.morale-.5);PL.prestige+=a===ME?8:4;news(`일기토! <b>${a.name}</b>이(가) ${b.name}을(를) 베었다. 적의 사기가 무너진다.`,true);if(a===ME)gainXp('기량',5)}
+function duel(a,b,ya){const pa=stat(a,'기량'),pb=stat(b,'기량');const p=clamp(.5+(pa-pb)*.06+(a===ME?pk('duel'):0),.05,.97);if(a===ME)goalXp('duel',25);
+ if(R()<p){b.alive=false;ya.morale=Math.max(.05,ya.morale-.5);PL.prestige+=Math.round((a===ME?8:4)*(a===ME?1+pk('duelP'):1));news(`일기토! <b>${a.name}</b>이(가) ${b.name}을(를) 베었다. 적의 사기가 무너진다.`,true);if(a===ME)gainXp('기량',5)}
  else{ya.morale=Math.min(1,ya.morale+.1);const pa2=plArmy();if(pa2)pa2.morale=Math.max(.1,pa2.morale-.2);news(`일기토에서 ${a.name}이(가) 밀려 물러났다.`,true);if(R()<.35)addTrait(a,'상처')}}
 
 // ================= 역사 이벤트 =================
@@ -952,7 +971,7 @@ function genericJoin(ctx){PL.flags.joined=true;const n=Math.round(Math.min(300,c
 function joinComp(x){if(!PL.companions.includes(x.id))PL.companions.push(x.id);x.loc=PL.loc;x.hidden=false}
 function scoutArmy(id,mode){const a=G.armies.find(x=>x.id===id);if(!a||!nearArmy(a))return;if(PL.busy){toastMsg('다른 일을 하는 중이다');return}
  if(mode==='unit'){const pa=plArmy();if(!pa)return;pa.troops=Math.max(10,pa.troops-20);PL.scouts=PL.scouts||[];PL.scouts.push({id,h:3});toastMsg('정찰대를 보냈다 (3시간) — ▶를 누르면 진행');updTop();UI.refresh();return}
- PL.busy={h:6,label:'직접 정찰',fn:()=>{const b=G.armies.find(x=>x.id===id);if(!b){toastMsg('정찰할 군세가 사라졌다');return}if(R()<.15+Math.max(0,10-stat(ME,'기량'))*.02){addTrait(ME,'상처');toastMsg('정찰하다 발각되어 다쳤다')}b.scoutUntil=G.day+3;gainXp('계책',2);toastMsg(`${b.name} 정찰 완료`);UI.armySel=id;if($('#book').classList.contains('open')&&UI.tab==='army')UI.armyTab()}};toastMsg('직접 정찰에 나선다 (6시간) — ▶를 누르면 진행');updTop();UI.refresh()}
+ PL.busy={h:6,label:'직접 정찰',fn:()=>{const b=G.armies.find(x=>x.id===id);if(!b){toastMsg('정찰할 군세가 사라졌다');return}goalXp('scout',12);if(R()<(.15+Math.max(0,10-stat(ME,'기량'))*.02)*(1-pk('scout'))){addTrait(ME,'상처');toastMsg('정찰하다 발각되어 다쳤다')}b.scoutUntil=G.day+3;gainXp('계책',2);toastMsg(`${b.name} 정찰 완료`);UI.armySel=id;if($('#book').classList.contains('open')&&UI.tab==='army')UI.armyTab()}};toastMsg('직접 정찰에 나선다 (6시간) — ▶를 누르면 진행');updTop();UI.refresh()}
 function makePlArmy(n,q,label){let a=plArmy();if(a){a.troops+=n;a.max=Math.max(a.max,a.troops);return a}a=mkArmy({fac:'pl',cmd:ME.id,name:ME.name+'의 '+label,troops:n,cell:PL.loc,q,comp:label==='의용군'?COMP.vol:COMP.reg});PL.army=a.id;PL.travel=null;return a}
 function giveOffice(c,o,town){c.office=o;c.title=o.title;if(c===ME){PL.house=(PL.house||0)+10;PL.mansion=town.id;c.loc=c.loc;news(`<b>${o.title}</b>에 임명되었다. ${town.name}에 저택이 생겼다.`,true);
  towns.forEach(t=>{t.builds=t.builds.filter(b=>b!=='저택')});town.builds.push('저택');
@@ -978,15 +997,16 @@ function tick(){
  PL.companions.forEach(id=>{C[id].loc=PL.loc});ME.loc=PL.loc;
  armiesHourly();battles(G.hour===8||G.hour===14);
  if(G.hour===9&&G.day%30===15)randomEvent();
+ if(G.tut)tutCheck();
  updTop();dirty=true;if(UI.cur&&UI.live&&G.hour%3===0)UI.refresh();
 }
 function onPlStep(n){const tr=PL.travel;
- if(tr&&tr.mode==='sprint'&&PL.horse){PL.horse.sta=Math.max(0,PL.horse.sta-12);if(PL.horse.sta<SPRINT_MIN){toastMsg(`${PL.horse.n}이(가) 지쳐 질주를 멈춘다`)}}
+ if(tr&&tr.mode==='sprint'&&PL.horse){PL.horse.sta=Math.max(0,PL.horse.sta-12*(1-pk('ride')));if(PL.horse.sta<SPRINT_MIN){toastMsg(`${PL.horse.n}이(가) 지쳐 질주를 멈춘다`)}}
  if(tr){const m=plMode();if(m!==tr.mode&&!(isWater(cells[n])))tr.mode=m}
  if(!PL.pursue&&tr&&!G.modalOpen)encounterRoll(n)}
 // ===== 이동 중 조우 =====
 function encounterRoll(n){const c=cells[n];if(isWater(c))return;let p=.02;const pa=plArmy();
- if(['forest','mount','jungle'].includes(c.terr))p*=2;if(!isDay())p*=1.5;if(c.gun&&threatNear(c.gun))p*=2;
+ p*=1-pk('enc');if(['forest','mount','jungle'].includes(c.terr))p*=2;if(!isDay())p*=1.5;if(c.gun&&threatNear(c.gun))p*=2;
  const nearT=c.town!=null||c.nb.some(i=>cells[i].town!=null);const raided=[c,...c.nb.map(i=>cells[i])].some(x=>x.town!=null&&towns[x.town].raided>0);
  if(raided)p*=1.5;if(nearT||c.passRoad||c.road)p*=.5;if(pa)p*=.3;if(R()>=p)return;
  const K=[];const wild=['forest','mount','jungle','hill'].includes(c.terr);
@@ -997,9 +1017,9 @@ const ENC={
  bandit:c=>showEvent('길 위의 도적',`${c.name}을(를) 지나다 도적 몇 명이 길을 막았다.`,[{t:'맞서 싸운다',s:`기량 판정 (${stat(ME,'기량')})`,f:()=>{if(R()<stat(ME,'기량')/16){PL.prestige+=2;gainXp('기량',4);toastMsg('도적을 물리쳤다')}else{PL.gold=Math.floor(PL.gold*.7);if(R()<.3)addTrait(ME,'상처');toastMsg('금을 빼앗겼다')}}},{t:'금을 내주고 지나간다',s:'금 -30%',f:()=>{PL.gold=Math.floor(PL.gold*.7)}},{t:'말로 설득한다',s:`매력 판정 (${stat(ME,'매력')})`,f:()=>{if(R()<stat(ME,'매력')/18){toastMsg('도적들이 길을 비켜 주었다');gainXp('매력',3)}else{PL.gold=Math.floor(PL.gold*.8);toastMsg('설득에 실패했다')}}}]),
  talent:c=>{const x=genChar({loc:PL.loc,title:'떠돌이 선비'});x.hidden=true;showEvent('떠돌이 인재',`길가 주막에서 <b>${x.name}</b>(이)라는 떠돌이를 만났다. 말씨가 예사롭지 않다.`,[{t:'대화한다',s:'호감 +10, 매력 경험',f:()=>{x.hidden=false;x.op+=10;gainXp('매력',2)}},{t:'동행을 권한다',s:`매력 판정 (${stat(ME,'매력')})`,f:()=>{if(R()<stat(ME,'매력')/20+.15){x.op=55;x.rel='동료';joinComp(x);toastMsg(`${x.name}이(가) 동행한다`)}else toastMsg('정중히 거절당했다')}},{t:'지나친다',f:()=>{}}])},
  merchant:c=>{const k=pick(['서화','분재','휘장','환도']);const it=ITEMS[k];const pr=it?Math.round(it.p*.7):30;showEvent('상인 행렬',`${c.name}에서 짐을 가득 실은 상인 행렬과 마주쳤다.`,[{t:`${k}을(를) 산다`,s:`금 ${pr} (시세의 70%)`,f:()=>{if(PL.gold<pr||!it){toastMsg('금이 모자란다');return}PL.gold-=pr;PL.items.push(Object.assign({uid:'i'+(genId++)},it));toastMsg(`${k}을(를) 샀다`)}},{t:'호위해 준다',s:'하루 늦어지고 금 +20~40',f:()=>{busy(1,'상인 호위',()=>{const g=ri(20,40);PL.gold+=g;toastMsg(`호위 삯 ${g}금을 받았다`)})}},{t:'지나친다',f:()=>{}}])},
- sage:c=>showEvent('은사',`${c.name}의 초막에 세상을 피해 사는 은사가 있다.`,[{t:'가르침을 청한다',s:`지능 판정 (${stat(ME,'지능')})`,f:()=>{if(R()<stat(ME,'지능')/18){gainXp('지능',6);gainXp('계책',3);toastMsg('깊은 가르침을 얻었다')}else{gainXp('지능',1);toastMsg('은사는 웃기만 했다')}}},{t:'예를 갖추고 떠난다',s:'명성 +1',f:()=>{PL.prestige+=1}}]),
- beast:c=>showEvent('사나운 짐승',`${c.name}에서 ${c.terr==='jungle'?'표범':'범'} 한 마리가 길을 가로막았다.`,[{t:'사냥한다',s:`기량 판정 (${stat(ME,'기량')})`,f:()=>{if(R()<stat(ME,'기량')/17){PL.prestige+=3;PL.gold+=15;gainXp('기량',4);toastMsg('짐승을 잡았다. 가죽을 팔았다')}else{addTrait(ME,R()<.2?'중상':'상처');toastMsg('짐승에게 다쳤다')}}},{t:'피한다',s:'반나절 돌아간다',f:()=>{busy(.5,'우회',()=>{})}}]),
- refugee:c=>showEvent('난민',`약탈을 피해 달아난 난민들이 ${c.name}의 길가에 주저앉아 있다.`,[{t:'금을 나눈다',s:'금 -20, 명성 +4',f:()=>{if(PL.gold<20){toastMsg('나눌 금이 모자란다');return}PL.gold-=20;PL.prestige+=4}},{t:'지나친다',f:()=>{}}])};
+ sage:c=>showEvent('은사',`${c.name}의 초막에 세상을 피해 사는 은사가 있다.`,[{t:'가르침을 청한다',s:`지능 판정 (${stat(ME,'지능')})`,f:()=>{goalXp('sage',15);if(R()<stat(ME,'지능')/18){gainXp('지능',6);gainXp('계책',3);toastMsg('깊은 가르침을 얻었다')}else{gainXp('지능',1);toastMsg('은사는 웃기만 했다')}}},{t:'예를 갖추고 떠난다',s:'명성 +1',f:()=>{PL.prestige+=1}}]),
+ beast:c=>showEvent('사나운 짐승',`${c.name}에서 ${c.terr==='jungle'?'표범':'범'} 한 마리가 길을 가로막았다.`,[{t:'사냥한다',s:`기량 판정 (${stat(ME,'기량')})`,f:()=>{goalXp('hunt',15);if(R()<stat(ME,'기량')/17){PL.prestige+=3;PL.gold+=15;gainXp('기량',4);toastMsg('짐승을 잡았다. 가죽을 팔았다')}else{addTrait(ME,R()<.2?'중상':'상처');toastMsg('짐승에게 다쳤다')}}},{t:'피한다',s:'반나절 돌아간다',f:()=>{busy(.5,'우회',()=>{})}}]),
+ refugee:c=>showEvent('난민',`약탈을 피해 달아난 난민들이 ${c.name}의 길가에 주저앉아 있다.`,[{t:'금을 나눈다',s:'금 -20, 명성 +4',f:()=>{if(PL.gold<20){toastMsg('나눌 금이 모자란다');return}PL.gold-=20;PL.prestige+=4;goalXp('help',12)}},{t:'지나친다',f:()=>{}}])};
 function isRegency(){return PL&&age(ME)<16}
 // ===== 징병과 군령 =====
 function myKey(){if(SC.lords&&SC.lords[ME.id])return ME.id;if(SC.nations)for(const k in SC.nations)if(SC.nations[k].lead===ME.name)return k;return null}
@@ -1011,7 +1031,7 @@ function canConscript(t){const b=cityBuilds(t);return t.tier>=1&&b.includes('병
 const DRAFT_RATE=.1,DRAFT_DAYS=360,POP_GROW=.002,DRAFTED_GROW=.25;
 function popBase(t){return t.dist?20000:t.tier>=2?30000:t.tier>=1?12000:3000}
 function initRec(){for(const t of towns){const g=GUN[t.gun];t.pop=Math.round(popBase(t)*(.6+(g?g.dev.agri:40)/100)*(.85+(hashStr('p'+t.id)%30)/100));t.drafted=-1}}
-function draftOf(t){return Math.floor(t.pop*DRAFT_RATE)}
+function draftOf(t){return Math.floor(t.pop*(DRAFT_RATE+(PL?pk('draft'):0)))}
 function recentlyDrafted(t){return t.drafted>G.day}
 function popMonthly(){for(const t of towns){if(t.pop==null)continue;const g=GUN[t.gun];const r=POP_GROW*(.5+(g?g.dev.agri:40)/100)*(recentlyDrafted(t)?DRAFTED_GROW:1)*(t.raided>0?0:1);t.pop=Math.round(t.pop*(1+r))}}
 function daysFrom(src,mode,lim){const N=cells.length,D=new Float64Array(N).fill(Infinity);D[src]=0;const H=[[0,src]];
@@ -1024,7 +1044,7 @@ function issueOrder(a,cell,enemy){if(!ctlArmy(a))return;if(a.battle){toastMsg('�
  const t=townAt(cell);const own=t&&t.gun&&ownerOf(GUN[t.gun]);const mk=myKey();
  let kind=enemy?'attack':'move';
  if(t&&(SC.lords||SC.nations)&&mk&&own&&own!==mk&&!enemy)kind=walled(t)?'siege':'take';
- a.order={t:kind,cell,id:enemy?enemy.id:null};a.siege=null;
+ a.order={t:kind,cell,id:enemy?enemy.id:null};a.siege=null;if(enemy&&a.fac==='pl')tutFlag('atk');
  if(a.fac==='pl'){if(enemy){PL.pursue={id:enemy.id,mode:'attack'};repursue()}else{PL.pursue=null;const p=findPath(PL.loc,cell,plMode());if(!p){toastMsg('길이 없다');return}startTravel(PL,p.path,plMode())}}
  else{const p=findPath(a.cell,enemy?enemy.cell:cell,'army');if(!p){toastMsg('길이 없다');return}startTravel(a,p.path,'army');a.ctl=true}
  const nm={move:'진군',attack:'공격',take:'점령',siege:'공성'}[kind];toastMsg(`${a.name}: ${tc.name}(으)로 ${nm}`);sfx('drum');updTop();if(UI.cur)UI.refresh()}
@@ -1043,8 +1063,8 @@ function militaryDaily(){
  for(const E of [...(G.engines||[])]){if(G.day<E.ready)continue;G.engines.splice(G.engines.indexOf(E),1);const a=G.armies.find(x=>x.id===E.army);if(a){a.engines=(a.engines||0)+E.n;news(`투석기 ${E.n}대가 ${a.name}에 도착했다.`,true)}}
  // 점령·공성
  for(const a of G.armies){if(!ctlArmy(a)||!a.order||a.battle)continue;const o=a.order;if(armyTr(a))continue;if(a.cell!==o.cell){if(o.t==='attack')continue;continue}
-  const t=townAt(a.cell);if(o.t==='take'){if(occupyGun(t.gun,a))a.order=null;else a.order=null}
-  else if(o.t==='siege'){if(!a.siege){a.siege={left:Math.max(6,30-2*(a.engines||0))};news(`${a.name}이(가) ${t.name}을(를) 에워쌌다. 약 ${a.siege.left}일 걸린다.`,true)}else if(--a.siege.left<=0){occupyGun(t.gun,a);a.order=null;a.siege=null}}
+  const t=townAt(a.cell);if(o.t==='take'){if(t&&ownerOf(GUN[t.gun])!==myKey())captureChoice(a,t);else a.order=null}
+  else if(o.t==='siege'){if(!a.siege){a.siege={left:Math.max(4,30-2*(a.engines||0)-pk('siege'))};garOf(t);news(`${a.name}이(가) ${t.name}을(를) 에워쌌다. 수비군 ${fmtN(garOf(t))}명, 약 ${a.siege.left}일 걸린다.`,true)}else siegeDaily(a,t)}
   else if(o.t==='move')a.order=null}
  // 공격 명령: 목표를 따라간다
  for(const a of G.armies){if(!a.sub||!a.order||a.order.t!=='attack')continue;const e=G.armies.find(x=>x.id===a.order.id);if(!e){a.order=null;continue}if(a.cell===e.cell)continue;const p=findPath(a.cell,e.cell,'army');if(p)startTravel(a,p.path,'army')}}
@@ -1055,7 +1075,7 @@ function orderEngines(aid,n){const a=G.armies.find(x=>x.id===aid);if(!a)return;c
 // ===== 죽음과 계승 =====
 function birthMonth(c){return c.bm||(c.bm=hashStr(c.id)%12+1)}
 function deathP(c){const a=age(c);let p=a<=40?.005:a<=50?.015:a<=60?.04:a<=70?.1:.2;
- if(hasTraitSafe(c,'병듦'))p*=2;if(hasTraitSafe(c,'중상'))p*=3;if(hasTraitSafe(c,'강건'))p*=.6;if(hasTraitSafe(c,'병약'))p*=1.5;return Math.min(.9,p)}
+ if(hasTraitSafe(c,'병듦'))p*=2;if(hasTraitSafe(c,'중상'))p*=3;if(hasTraitSafe(c,'강건'))p*=.6;if(hasTraitSafe(c,'병약'))p*=1.5;if(c===ME)p*=1-pk('life');return Math.min(.9,p)}
 function deathRolls(){const fam=new Set([ME.id,ME.spouse,...(ME.kids||[]),...(PL.concs||[]),...(ME.sibs||[])].filter(Boolean));
  for(const id in C){const c=C[id];if(!c.alive)continue;if(!(fam.has(id)||c.generic||/^(g|kid)\d/.test(id)))continue;if(birthMonth(c)!==G.m)continue;if(R()<deathP(c))kill(c,'병')}}
 function kill(c,cause){if(!c.alive)return;c.alive=false;PL.companions=PL.companions.filter(i=>i!==c.id);
@@ -1112,7 +1132,7 @@ function rejoin(aid){const pa=plArmy();const a=G.armies.find(x=>x.id===aid);if(!
 function repursue(){const t=G.armies.find(a=>a.id===PL.pursue.id);if(!t){PL.pursue=null;PL.travel=null;toastMsg('추적하던 군세가 사라졌다');return}
  if(PL.pursue.last===t.cell&&PL.travel)return;PL.pursue.last=t.cell;const p=findPath(PL.loc,t.cell,'army');if(!p){PL.pursue=null;toastMsg('추적할 길이 없다');return}
  if(PL.pursue.mode==='follow'&&p.path.length<=2){PL.travel=null;return}startTravel(PL,p.path,'army')}
-function dayTick(){INFL=null;if(G.mode==='realm')colCache=null;
+function dayTick(){if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.mode==='realm')colCache=null;
  G.day++;G.d++;if(G.d>30){G.d=1;G.m++;if(G.m>12){G.m=1;G.y++;yearly()}monthly()}
  for(const t of towns)if(t.raided>0)t.raided--;
  aiDaily();militaryDaily();
@@ -1131,9 +1151,9 @@ function monthly(){
   news(`관직 업무(${o.duty}): ${g.full} ${key==='mil'?'군사':key==='comm'?'상업':'농업'} 개발 +${inc.toFixed(1)}, 녹봉 ${o.salary}금`);
   if(R()<.45)setTimeout(officeEvent,10)}
  // 하인 급료, 장식 명성
- let wage=PL.servants.reduce((s,k)=>s+SERV[k].w,0);if(wage){PL.gold-=wage}
- PL.prestige+=PL.decor.reduce((s,i)=>s+(i.pr||0),0);if(ME.office)PL.house=(PL.house||0)+1;
- const pa=plArmy();if(pa&&!ME.office){const up=Math.round(pa.troops/120);PL.gold-=up;if(PL.gold<0){pa.morale=Math.max(.2,pa.morale-.15);news('군자금이 바닥나 병사들의 사기가 떨어진다.',true);PL.gold=0}}
+ let wage=Math.round(PL.servants.reduce((s,k)=>s+SERV[k].w,0)*(1-pk('wage')));if(wage){PL.gold-=wage}
+ PL.prestige+=PL.decor.reduce((s,i)=>s+(i.pr||0),0)+pk('pres');PL.gold+=pk('gold');PL.house=(PL.house||0)+(ME.office?1:0)+pk('house');if(ME.office)goalXp('office',12);
+ const pa=plArmy();if(pa&&!ME.office){const up=Math.round(pa.troops/120*(1-pk('upk')));PL.gold-=up;if(PL.gold<0){pa.morale=Math.max(.2,pa.morale-.15);news('군자금이 바닥나 병사들의 사기가 떨어진다.',true);PL.gold=0}}
  if(PL.gold<0)PL.gold=0;
  checkHist();
  // 출산
@@ -1148,7 +1168,7 @@ function monthly(){
  if(G.y===184&&!G.flags.zjDead&&R()<.5){const zs=['ji','qing','yu','yan','jing','you'];const z=pick(zs);const vs=towns.filter(t=>GUN[t.gun].prov===z&&t.tier===0);const v=pick(vs);if(v){const cm=genChar({loc:v.cell,fac:'yt',title:'황건적 두령'});mkArmy({fac:'yt',cmd:cm.id,name:cm.name+'의 황건적',troops:ri(1500,4500),cell:v.cell,q:.45,zone:[z]});news(`${GUN[v.gun].full}에서 새로운 황건적 무리가 일어났다.`,false,{cell:v.cell,chars:[cm.id]})}}
 }
 function yearly(){for(const k of (ME.kids||[])){const c=C[k];if(!c)continue;const f=c.focus||'학문';const map={무예:'기량',학문:'지능',정무:'관리',계책:'계책',교류:'매력',병법:'통솔'};const s=map[f];c.st[STATS.indexOf(s)]+=PL.servants.includes('교사')?2:1;if(age(c)===16)news(`${c.name}이(가) 성인이 되었다.`,true)}}
-function birth(mom){const boy=R()<.5;const sur=ME.name[0];const k=mkChar({id:'kid'+(genId++),mother:mom.id,father:ME.id,name:boy?sur+pick(GIV):sur+'씨',g:boy?'m':'f',born:G.y,st:STATS.map(()=>ri(1,4)),tr:{선천:R()<.3&&ME.tr.선천.length?[pick(ME.tr.선천)]:(R()<.15?[pick(['총명','강건','미모'])]:[]),성격:[],육체:[]},loc:mom.loc,title:ME.name+'의 '+(boy?'아들':'딸'),kid:true});ME.kids.push(k.id);news(`${mom.name}이(가) ${boy?'아들':'딸'} <b>${k.name}</b>을(를) 낳았다!`,true)}
+function birth(mom){goalXp('family',25);const boy=R()<.5;const sur=ME.name[0];const k=mkChar({id:'kid'+(genId++),mother:mom.id,father:ME.id,name:boy?sur+pick(GIV):sur+'씨',g:boy?'m':'f',born:G.y,st:STATS.map(()=>ri(1,4)),tr:{선천:R()<.3&&ME.tr.선천.length?[pick(ME.tr.선천)]:(R()<.15?[pick(['총명','강건','미모'])]:[]),성격:[],육체:[]},loc:mom.loc,title:ME.name+'의 '+(boy?'아들':'딸'),kid:true});ME.kids.push(k.id);news(`${mom.name}이(가) ${boy?'아들':'딸'} <b>${k.name}</b>을(를) 낳았다!`,true)}
 const DUTY={'기병 조련':'mil','치안 순찰':'comm','농정 보좌':'agri'};
 function officeEvent(){const g=GUN[ME.office.gun];const evs=[
  ()=>showEvent('권세가 친척의 범법',`환관 집안의 친척이 통금을 어기고 백성을 때렸다. 아전들은 눈치만 본다.`,[{t:'법대로 엄벌한다',s:'명성 +5, 기량 판정 없음',f:()=>{PL.prestige+=5}},{t:'못 본 척한다',s:'금 +30, 명성 -3',f:()=>{PL.gold+=30;PL.prestige=Math.max(0,PL.prestige-3)}}]),
@@ -1200,13 +1220,13 @@ const ytActive=()=>G.armies.some(a=>a.fac==='yt');
 const ACTS={
  토벌지원:{n:'황건적 토벌 지원',d:'방문을 보고 의용군에 지원한다',c:x=>!ytActive()?'황건적이 없다':ME.office?'관직이 있다':PL.flags.joined?'이미 지원했다':true,
   r:x=>{if(G.hist&&PL.id==='liubei'&&G.y===184&&x.gun.id==='pingyuan'&&!PL.flags.metGZ)evTaoyuan();else genericJoin(x)}},
- 관직청원:{n:'관직 청원',d:'명성 40 이상 필요',c:x=>isRegency()?'섭정 기간에는 할 수 없다':ME.office?'이미 관직이 있다':PL.prestige<40?`명성 ${PL.prestige}/40`:true,r:x=>{if(R()<.4+stat(ME,'매력')/40){const tw=x.town;giveOffice(ME,{title:(tw.base==='마을'?x.gun.n:tw.base)+' 현위',gun:x.gun.id,salary:12,duty:'치안 순찰'},tw);UI.town(PL.loc)}else{toastMsg('청원이 받아들여지지 않았다');PL.prestige-=2}}},
+ 관직청원:{n:'관직 청원',d:'명성 40 이상 필요',c:x=>isRegency()?'섭정 기간에는 할 수 없다':ME.office?'이미 관직이 있다':PL.prestige<40?`명성 ${PL.prestige}/40`:true,r:x=>{if(R()<.4+stat(ME,'매력')/40+pk('petition')){const tw=x.town;giveOffice(ME,{title:(tw.base==='마을'?x.gun.n:tw.base)+' 현위',gun:x.gun.id,salary:12,duty:'치안 순찰'},tw);UI.town(PL.loc)}else{toastMsg('청원이 받아들여지지 않았다');PL.prestige-=2}}},
  업무:{n:'관직 업무 보기',d:'업무 방향 선택',c:x=>ME.office&&ME.office.gun===x.gun.id?true:'이 지역 관직이 아니다',r:x=>UI.office()},
  지역정보:{n:'지역 정보 · 징병',d:'개발도와 병력을 확인',c:()=>true,r:x=>UI.gun(x.gun.id)},
- 알현:{n:'황제 알현',d:'관직이 있어야 한다',c:()=>ME.office?(PL.flags['al'+G.m+G.y]?'이번 달은 이미 알현했다':true):'관직 필요',r:()=>{PL.flags['al'+G.m+G.y]=1;PL.prestige+=3;if(R()<.3){PL.gold+=50;toastMsg('황제가 금 50을 하사했다')}else toastMsg('알현을 마쳤다. 명성 +3')}},
+ 알현:{n:'황제 알현',d:'관직이 있어야 한다',c:()=>ME.office?(PL.flags['al'+G.m+G.y]?'이번 달은 이미 알현했다':true):'관직 필요',r:()=>{PL.flags['al'+G.m+G.y]=1;PL.prestige+=3+pk('court');if(R()<.3){PL.gold+=50;toastMsg('황제가 금 50을 하사했다')}else toastMsg('알현을 마쳤다. 명성 +3')}},
  조정소식:{n:'조정 소식 듣기',d:'',c:()=>true,r:()=>{const a=G.armies.filter(a=>a.general);toastMsg(a.length?a.map(x=>`${x.name}: ${cells[x.cell].name}`).join(' / '):'관군 소식 없음')}},
- 왕알현:{n:'제후왕 알현',d:'',c:()=>PL.flags['wa'+G.m]?'이번 달은 이미 알현했다':true,r:x=>{PL.flags['wa'+G.m]=1;PL.prestige+=1;if(R()<stat(ME,'매력')/30){PL.gold+=20;toastMsg('왕이 금 20을 내렸다')}else toastMsg('왕을 알현했다')}},
- 학문:{n:'학문 수양',d:'15일, 금 5 · 지능 경험',c:()=>PL.gold<5?'금 부족':true,r:()=>{PL.gold-=5;busy(15,'서원에서 학문 수양',()=>{gainXp('지능',6);PL.flags.study=(PL.flags.study||0)+1;if(PL.flags.study>=4)addTrait(ME,'박학');toastMsg('학문 수양을 마쳤다')})}},
+ 왕알현:{n:'제후왕 알현',d:'',c:()=>PL.flags['wa'+G.m]?'이번 달은 이미 알현했다':true,r:x=>{PL.flags['wa'+G.m]=1;PL.prestige+=1+pk('court');if(R()<stat(ME,'매력')/30){PL.gold+=20;toastMsg('왕이 금 20을 내렸다')}else toastMsg('왕을 알현했다')}},
+ 학문:{n:'학문 수양',d:'15일, 금 5 · 지능 경험',c:()=>PL.gold<5?'금 부족':true,r:()=>{PL.gold-=5;busy(15,'서원에서 학문 수양',()=>{gainXp('지능',6);PL.flags.study=(PL.flags.study||0)+1;PL.prestige+=pk('study');if(PL.flags.study>=4)addTrait(ME,'박학');toastMsg('학문 수양을 마쳤다')})}},
  명사교류:{n:'명사와 교류',d:'5일, 금 10 · 명성',c:()=>PL.gold<10?'금 부족':true,r:()=>{PL.gold-=10;busy(5,'명사들과 교류',()=>{const g=Math.max(1,Math.round(stat(ME,'매력')/4));PL.prestige+=g;gainXp('매력',3);toastMsg(`명성 +${g}`)})}},
  의병모집:{n:'모병',d:'이 지역에서 의용군을 모은다 · 근처에 도적·전쟁이 있을 때만',c:x=>isRegency()?'섭정 기간에는 군세를 이끌 수 없다':isLeader()?'지도자는 징병 도시에서 징집한다':!threatNear(x.gun.id)?'주변에 위협이 없다 (비활성)':!(PL.flags.joined||ME.office)?'토벌에 지원하거나 관직이 있어야 한다':x.gun.levy<50?'병력 부족':true,
   r:x=>{if(ME.office&&ME.office.gun===x.gun.id){raiseFor(x.gun.id);return}const n=Math.round(Math.min(x.gun.levy*.35,PL.gold*8+150));const cost=Math.round(n/10);if(PL.gold<cost&&n>150){toastMsg('금 부족');return}PL.gold=Math.max(0,PL.gold-cost);x.gun.levy-=n;makePlArmy(n,.85,'의용군');toastMsg(`의병 ${n}명 모집 (금 ${cost})`)}},
@@ -1220,28 +1240,30 @@ const ACTS={
  장사:{n:'장사하기',d:'10일 · 관리 판정',c:()=>PL.gold<20?'밑천(금 20) 필요':true,r:()=>busy(10,'장사',()=>{const r2=R()*stat(ME,'관리')/10-.4;const g=Math.round(20*r2);PL.gold+=g;gainXp('관리',3);toastMsg(g>=0?`이익 금 ${g}`:`손해 금 ${-g}`)})},
  소문:{n:'소문 듣기',d:'',c:()=>true,r:x=>{const a=nearestYT(PL.loc);const hint=G.hist&&PL.id==='liubei'&&!PL.flags.metGZ?' 평원 관청에 의용군 모집 방문이 붙었다더라.':'';showEvent('주점의 소문',(a?`${a.name} ${fmtN(a.troops)}명이 ${cells[a.cell].name} 부근에 있다고 한다.`:'요즘은 조용하다.')+hint,[{t:'고개를 끄덕인다',f:()=>{}}])}},
  술:{n:'술 한잔',d:'금 3 · 매력 경험',c:()=>PL.gold<3?'금 부족':true,r:()=>{PL.gold-=3;gainXp('매력',2);PL.flags.drink=(PL.flags.drink||0)+1;if(PL.flags.drink>=6)addTrait(ME,'애주가');const p=charsAt(PL.loc).filter(c=>!c.kid);if(p.length){const c=pick(p);c.op+=5;toastMsg(`${c.name}와(과) 잔을 나누었다 (호감 +5)`)}else toastMsg('혼자 술을 마셨다')}},
- 인재:{n:'인재 찾기',d:'금 5',c:()=>PL.gold<5?'금 부족':true,r:()=>{PL.gold-=5;if(R()<.5){const c=genChar({loc:PL.loc,title:pick(['떠돌이 무사','낙방한 유생','협객'])});toastMsg(`${c.name}(${c.title})을(를) 만났다`);UI.town(PL.loc)}else toastMsg('쓸 만한 인물이 없었다')}},
+ 인재:{n:'인재 찾기',d:'금 5',c:()=>PL.gold<5?'금 부족':true,r:()=>{PL.gold-=5;if(R()<.5+pk('talent')){const c=genChar({loc:PL.loc,title:pick(['떠돌이 무사','낙방한 유생','협객'])});toastMsg(`${c.name}(${c.title})을(를) 만났다`);UI.town(PL.loc)}else toastMsg('쓸 만한 인물이 없었다')}},
  참배:{n:'참배',d:'1일',c:()=>PL.flags['pr'+G.m]?'이번 달 참배함':true,r:()=>busy(1,'참배',()=>{PL.flags['pr'+G.m]=1;PL.prestige+=1;toastMsg('마음이 맑아졌다. 명성 +1')})},
  수양:{n:'도관 수양',d:'10일',c:()=>true,r:()=>busy(10,'도관 수양',()=>{gainXp('계책',3);gainXp('지능',2);toastMsg('수양을 마쳤다')})},
  치료:{n:'치료',d:'금 20 · 상처·중상·병듦 치료',c:()=>!['상처','중상','병듦'].some(t=>hasTrait(ME,t))?'아픈 곳이 없다':PL.gold<20?'금 부족':true,r:()=>{PL.gold-=20;busy(hasTrait(ME,'중상')?15:5,'치료',()=>{['상처','중상','병듦'].forEach(t=>remTrait(ME,t))})}},
  말휴식:{n:'말 쉬게 하기',d:'금 5 · 반나절 · 말 체력 회복',c:()=>!PL.horse?'말이 없다':PL.horse.sta>=HORSE_MAX?'말이 지치지 않았다':PL.gold<5?'금 부족':true,r:()=>{PL.gold-=5;busy(.5,'말 쉬게 하기',()=>{PL.horse.sta=HORSE_MAX;toastMsg(`${PL.horse.n}이(가) 기운을 되찾았다`)})}},
  말교체:{n:'말 바꾸기',d:'금 15 · 지친 말을 새 말로',c:()=>!PL.horse?'말이 없다':PL.horse.famed?'명마는 바꿀 수 없다':PL.gold<15?'금 부족':true,r:()=>{PL.gold-=15;PL.horse=newHorse();toastMsg(`새 말 ${PL.horse.n}을(를) 얻었다`)}},
  촌장:{n:'촌장과 대화',d:'',c:()=>true,r:x=>{const a=nearestYT(PL.loc);showEvent('촌장의 이야기',a?`"${a.name}이(가) ${cells[a.cell].name} 쪽에 있다 하니 마을 사람들이 떨고 있습니다."`:'"요즘은 그럭저럭 살 만합니다."',[{t:'안심시킨다',s:'명성 +1',f:()=>{PL.prestige+=1}}])}},
- 일손:{n:'일손 돕기',d:'3일',c:()=>true,r:()=>busy(3,'농가 일손 돕기',()=>{PL.prestige+=1;PL.gold+=3;toastMsg('명성 +1, 금 +3')})},
+ 일손:{n:'일손 돕기',d:'3일',c:()=>true,r:()=>busy(3,'농가 일손 돕기',()=>{PL.prestige+=1+pk('help');PL.gold+=3;toastMsg('명성 +1, 금 +3')})},
  기도:{n:'사당에 기도',d:'',c:()=>PL.flags['pd'+G.m]?'이번 달 기도함':true,r:()=>{PL.flags['pd'+G.m]=1;toastMsg('조상께 기도를 올렸다')}},
  배편:{n:'배편 알아보기',d:'깊은 강·바다를 건너는 방법',c:()=>true,r:x=>showEvent('나루터',`이곳에서는 배를 타고 깊은 강이나 바다로 나갈 수 있다.<br>배는 다른 <b>나루·항구가 있는 고을</b>에만 댈 수 있다. 지도에서 강 건너편의 목적지를 고르면 자동으로 배편을 이용한다.<br><span class="mut">승선·하선에 반나절이 걸린다.</span>`,[{t:'알겠다',f:()=>{}}])},
  저택:{n:'저택 들어가기',d:'',c:()=>true,r:()=>UI.mansion()}
 };
+const ACT_GX={학문:['study',15],명사교류:['scholar',15],알현:['court',12],왕알현:['court',8],관직청원:['petition',12],훈련:['train',12],승마:['ride',12],장사:['trade',12],소문:['plot',6],술:['drink',6],인재:['hire',8],참배:['pray',6],수양:['temple',14],치료:['heal',10],일손:['help',10],기도:['pray',5],호족방문:['talk',4]};
+for(const k in ACT_GX){const A=ACTS[k];if(!A)continue;const r0=A.r;A.r=x=>{goalXp(...ACT_GX[k]);return r0(x)}}
 function personActs(c){const a=[];const near=c.loc===PL.loc;
  if((ME.kids||[]).includes(c.id)&&c.alive&&ME.heir!==c.id&&heirOrder()[0]!==c)a.push({n:'👑 후계자로 지명',d:'가문 명성 10 · 다른 자식들의 호감 -30',c:(PL.house||0)<10?`가문 명성 ${PL.house||0}/10`:true,r:()=>designateHeir(c.id)});
  if(!near)return a;
- a.push({n:'대화',d:'호감 상승 (7일마다)',c:(c.talk||-99)+7>G.day?'최근에 대화했다':true,r:()=>{c.talk=G.day;const g=Math.round(4+stat(ME,'매력')/3*R());c.op+=g;gainXp('매력',1);toastMsg(`${c.name}의 호감 +${g}`)}});
- a.push({n:'선물',d:'금 20 · 호감 +15',c:PL.gold<20?'금 부족':true,r:()=>{PL.gold-=20;c.op+=15;toastMsg(`${c.name}의 호감 +15`)}});
+ a.push({n:'대화',d:'호감 상승 (7일마다)',c:(c.talk||-99)+7>G.day?'최근에 대화했다':true,r:()=>{c.talk=G.day;const g=Math.round(4+stat(ME,'매력')/3*R()+pk('talk'));c.op+=g;gainXp('매력',1);goalXp('talk',6);toastMsg(`${c.name}의 호감 +${g}`)}});
+ a.push({n:'선물',d:'금 20 · 호감 +15',c:PL.gold<20?'금 부족':true,r:()=>{PL.gold-=20;c.op+=15;goalXp('talk',6);toastMsg(`${c.name}의 호감 +15`)}});
  if(!c.friend&&!PL.companions.includes(c.id))a.push({n:'친교 맺기',d:'호감 40 이상',c:c.op<40?`호감 ${c.op}/40`:true,r:()=>{c.friend=true;c.op+=10;news(`${c.name}와(과) 친구가 되었다.`,true)}});
- if(!PL.companions.includes(c.id)&&!c.office&&!c.king&&!c.govOf&&!c.kid&&c.g==='m'&&!['hejin','lingdi'].includes(c.id))a.push({n:'가신으로 등용',d:'호감 50 이상, 관직 또는 군세 필요',c:!(ME.office||PL.army!=null)?'관직이나 군세가 필요하다':c.op<50?`호감 ${c.op}/50`:true,r:()=>{if(c.generic||R()<.5+c.op/200){c.rel='가신';joinComp(c);news(`${c.name}이(가) 가신이 되었다.`,true)}else{toastMsg(`${c.name}이(가) 정중히 거절했다`);c.op-=5}}});
+ if(!PL.companions.includes(c.id)&&!c.office&&!c.king&&!c.govOf&&!c.kid&&c.g==='m'&&!['hejin','lingdi'].includes(c.id))a.push({n:'가신으로 등용',d:'호감 50 이상, 관직 또는 군세 필요',c:!(ME.office||PL.army!=null)?'관직이나 군세가 필요하다':c.op<50-pk('hire')?`호감 ${c.op}/${50-pk('hire')}`:true,r:()=>{if(c.generic||R()<.5+c.op/200){c.rel='가신';joinComp(c);goalXp('hire',20);news(`${c.name}이(가) 가신이 되었다.`,true)}else{toastMsg(`${c.name}이(가) 정중히 거절했다`);c.op-=5}}});
  if(c.g==='f'&&!c.spouse&&age(c)>=16&&!c.kid&&!ME.spouse)a.push({n:'혼인 제안',d:'호감 40 이상, 저택 필요',c:PL.mansion==null?'저택이 있어야 가정을 꾸릴 수 있다':c.op<40?`호감 ${c.op}/40`:PL.gold<50?'예물(금 50) 부족':true,r:()=>marry(c)});
  return a}
-function marry(c){PL.gold-=50;ME.spouse=c.id;c.spouse=ME.id;c.title=ME.name+'의 부인';c.loc=towns[PL.mansion].cell;c.op+=20;news(`<b>${c.name}</b>와(과) 혼인했다!`,true);PL.prestige+=3;UI.refresh()}
+function marry(c){PL.gold-=50;ME.spouse=c.id;c.spouse=ME.id;c.title=ME.name+'의 부인';c.loc=towns[PL.mansion].cell;c.op+=20;news(`<b>${c.name}</b>와(과) 혼인했다!`,true);PL.prestige+=3;goalXp('family',30);UI.refresh()}
 
 
 // ================= 렌더링 =================
@@ -1618,9 +1640,9 @@ $('#medal').onclick=()=>{if(PL){UI.person(ME.id);UI.center()}};
 new MutationObserver(()=>document.body.classList.toggle('bk',$('#book').classList.contains('open'))).observe($('#book'),{attributes:true,attributeFilter:['class']});
 function updTop(){if(PL){if(updTop._g!=null&&PL.gold-updTop._g>=5)sfx('coin');updTop._g=PL.gold}$('#date').innerHTML=dateStr();$('#bSpd').textContent=G.play?SPD_SYM[G.spd]:'⏸';$('#bSpd').classList.toggle('on',G.play);$('#bSpd').dataset.tip=G.play?SPD_NAME[G.spd]:'일시정지';$('#spdMenu').querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',G.play?+b.dataset.s===G.spd:b.dataset.s==='0'));
  $('#cRose').setAttribute('transform',`rotate(${cam.rot*180/Math.PI})`);
- if(!PL)return;{const pa=plArmy();const sal=ME.office?ME.office.salary:0,wage=PL.servants.reduce((s,k)=>s+SERV[k].w,0),up=pa&&!ME.office?Math.round(pa.troops/120):0,gd=sal-wage-up,pd=PL.decor.reduce((s,i)=>s+(i.pr||0),0);const sg=v=>(v>=0?'+':'')+v;
- const hd=ME.office?1:0;const dl=v=>`<small class="dlt ${v<0?'neg':''}">(${sg(v)})</small>`;
- $('#res').innerHTML=`<span class="ico" ${tip(`금 ${Math.floor(PL.gold)}\n매달\t${sg(gd)}\n녹봉\t+${sal}\n하인 급료\t-${wage}\n군세 유지비\t-${up}`)}>💰 ${Math.floor(PL.gold)} ${dl(gd)}</span><span class="ico" ${tip(`명성 ${PL.prestige}\n매달\t${sg(pd)}\n장식품\t+${pd}`)}>⭐ ${PL.prestige} ${dl(pd)}</span><span class="ico" ${tip(`가문 명성 ${PL.house||0}\n집안에 쌓여 대대로 이어진다\n매달\t${sg(hd)}\n관직에 있음\t+${hd}\n관직을 얻을 때\t+10\n전투에서 이길 때\t+2`)}>🏯 ${PL.house||0} ${dl(hd)}</span>`}
+ if(!PL)return;{const pa=plArmy();const sal=ME.office?ME.office.salary:0,wage=Math.round(PL.servants.reduce((s,k)=>s+SERV[k].w,0)*(1-pk('wage'))),up=pa&&!ME.office?Math.round(pa.troops/120*(1-pk('upk'))):0,pg=pk('gold'),gd=sal-wage-up+pg,pd=PL.decor.reduce((s,i)=>s+(i.pr||0),0)+pk('pres');const sg=v=>(v>=0?'+':'')+v;
+ const hd=(ME.office?1:0)+pk('house');const dl=v=>`<small class="dlt ${v<0?'neg':''}">(${sg(v)})</small>`;
+ $('#res').innerHTML=`<span id="rbtns"><button class="rbtn" data-tip="목표" onclick="UI.goals()">🪧${PL.goal&&gpts(PL.goal)>0?'<i class="rdot"></i>':''}</button><button class="rbtn" data-tip="백과사전" onclick="UI.enc()">📖</button></span><span class="ico" ${tip(`금 ${Math.floor(PL.gold)}\n매달\t${sg(gd)}\n녹봉\t+${sal}\n하인 급료\t-${wage}\n군세 유지비\t-${up}${pg?`\n목표 이점\t+${pg}`:''}`)}>💰 ${Math.floor(PL.gold)} ${dl(gd)}</span><span class="ico" ${tip(`명성 ${PL.prestige}\n매달\t${sg(pd)}\n장식품\t+${pd}`)}>⭐ ${PL.prestige} ${dl(pd)}</span><span class="ico" ${tip(`가문 명성 ${PL.house||0}\n집안에 쌓여 대대로 이어진다\n매달\t${sg(hd)}\n관직에 있음\t+${hd}\n관직을 얻을 때\t+10\n전투에서 이길 때\t+2`)}>🏯 ${PL.house||0} ${dl(hd)}</span>`}
  if(updTop._me!==ME.id+'|'+(ME.title||'')){updTop._me=ME.id+'|'+(ME.title||'');$('#medal').innerHTML=face(ME,98);$('#meName').innerHTML=`${ME.name}<small>${ME.title||''}</small>`}
  const pa=plArmy();const wx=weatherAt(cells[PL.loc]);let s=`${cells[PL.loc].name} · ${isWater(cells[PL.loc])?'배':MODE_N[plMode()]} · ${wx.i} ${wx.n}`;if(PL.horse&&PL.ride&&!pa)s+=` · 🐎 ${Math.round(PL.horse.sta)}`;
  if(pa)s+=`<br>⚑ ${fmtN(pa.troops)}명 · 사기 ${Math.round(pa.morale*100)}%${pa.battle?` · <b style="color:#9e2f25">전투 중</b> <button class="btn small" onclick="plRetreat()">후퇴</button>`:''}`;
@@ -1714,7 +1736,7 @@ function npcRes(c){if(c._res)return c._res;const h=hashStr(c.id);const t=(c.titl
  let hs=/영제/.test(c.name)?999:CLAN[surOf(c)]!=null?CLAN[surOf(c)]:5+h%30;if(c.kid&&c.father&&C[c.father]===ME)hs=PL.house||0;
  return c._res={g,p,hs}}
 function statGrid(c){return`<div class="grid6">${STATS.map(k=>`<div class="stat ${UI_NOTE.k==='s:'+k?'on':''}" ${noteBtn('s:'+k)} ${tip(`${k}\n${statBreak(c,k).split(' · ').join('\n')}${c===ME?`\n경험치 ${PL.xp[k]||0}/10`:''}`)}>${ICON[k]} ${k}<b>${stat(c,k)}</b></div>`).join('')}</div>`+noteLine('s:',k=>statNote(c,k))}
-function traitIcons(c){let h='';for(const cat of ['선천','성격','육체']){h+=`<div class="row"><span class="mut">${cat}</span><span style="text-align:right">${c.tr[cat].length?c.tr[cat].map(t=>ico(TICON[t]||'•',t,[t,...Object.entries(TRAITS[t][1]).map(([k,v])=>k+(v>0?' +':' ')+v)].join('\n'),noteBtn('t:'+t)+' style="cursor:pointer"')).join(''):'<span class="mut">없음</span>'}</span></div>`}return h+noteLine('t:',traitNote)}
+function traitIcons(c){let h='';for(const cat of ['선천','성격','육체']){h+=`<div class="row"><span class="mut">${cat}</span><span style="text-align:right">${c.tr[cat].length?c.tr[cat].map(t=>`<span class="ico trc" data-tr="${t}">${TICON[t]||'•'}<span>${t}</span></span>`).join(''):'<span class="mut">없음</span>'}</span></div>`}return h}
 const STAT_DESC={계책:['계책을 꾸미기 어렵고 남의 계략에 쉽게 넘어간다','흔한 계략을 쓰고 알아챌 수 있다','적을 이간하고 함정을 놓는 큰 계책을 쓸 수 있다'],
  통솔:['적은 무리만 다룰 수 있고 군세의 사기가 쉽게 꺾인다','군세를 무리 없이 이끌 수 있다','대군을 이끌어도 흐트러지지 않고 전력이 크게 오른다'],
  기량:['몸싸움과 일기토에 약하다','도적 몇쯤은 혼자 물리칠 수 있다','일기토에서 이름난 장수와 겨룰 수 있다'],
@@ -1757,7 +1779,8 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
    h+=p?`<div style="display:flex;gap:6px;align-items:center"><button class="btn prim full" style="flex:1" onclick="UI.go(${id})"><span>${plArmy()?'⚑ 진군':'➜ 이동'} (${MODE_N[mode]}${p.boat?' · 배편':''})</span><b>약 ${eta(p.days)}</b></button><button class="btn ${G.nightMove?'on':''}" ${tip(G.nightMove?'야간 이동 켬':'야간 이동 끔')} onclick="G.nightMove=!G.nightMove;UI.refresh();updTop()">${G.nightMove?'🌙':'☀'}</button></div>`:`<div class="row"><span>${isWater(c)?'물 위에는 멈출 수 없다':passable(c)?'갈 수 있는 길이 없다':'통행 불가 지형'}</span></div>`}
   {const wx=weatherAt(c);h+=`<div class="row"><span>날씨</span><b>${wx.i} ${wx.n} · ${wx.wind}</b></div>`}if(G.debug)h+=`<div class="row"><span>🛠 코드</span><b>${c.code||'#### (육지, 배정 예정)'} · 칸 ${c.id}</b></div>`;
   if(t&&t.pop!=null){h+=`<div class="row"><span>인구</span><b>${fmtN(t.pop)}명</b></div>`;if(isLeader()&&myGuns().includes(t.gun))h+=`<div class="row"><span>징병 가능 (인구의 ${DRAFT_RATE*100}%)</span><b>${fmtN(draftOf(t))}명${canConscript(t)?' · 징병 도시':''}</b></div>`;if(recentlyDrafted(t))h+=`<div class="row" ${tip(`징병한 지 1년이 지나지 않았다\n인구 성장 ×${DRAFTED_GROW}`)}><span style="color:#9e2f25">⚠ 최근 징병됨</span><b>${t.drafted-G.day}일 남음 · 인구 성장 ×${DRAFTED_GROW}</b></div>`}
-  if(t){if(UI.bsel&&UI.bsel.tid!==t.id)UI.bsel=null;h+=`${TOWN_NOTE[t.name]?`<div class="mut" style="margin:6px 0">${TOWN_NOTE[t.name]}</div>`:''}<div class="sec">약도</div>`+UI.sketch(t,here);h+=here?UI.bpanel(t):`<div class="sec">${t.tier>=1||t.dist?'도시':'마을'}의 모습</div><div class="bpanel"><div class="mut" style="line-height:1.6">${UI.mood(t)}</div></div>`}else h+=UI.terrHtml(c);
+  if(t){if(UI.bsel&&UI.bsel.tid!==t.id)UI.bsel=null;h+=`${TOWN_NOTE[t.name]?`<div class="mut" style="margin:6px 0">${TOWN_NOTE[t.name]}</div>`:''}<div class="sec" style="display:flex;align-items:center;gap:6px"><span>약도</span>${siegeArmyAt(id)?`<button class="btn small ${UI.sv?'on':''}" style="margin-left:auto" onclick="UI.sv=!UI.sv;UI.refresh()">⚔ 공성전</button>`:''}</div>`+(siegeArmyAt(id)&&UI.sv?siegeHtml(t,siegeArmyAt(id)):UI.sketch(t,here));h+=here?UI.bpanel(t):`<div class="sec">${t.tier>=1||t.dist?'도시':'마을'}의 모습</div><div class="bpanel"><div class="mut" style="line-height:1.6">${UI.mood(t)}</div></div>`}else h+=UI.terrHtml(c);
+  h+=fieldBattleHtml(id);
   const ar=armyAt(id).filter(a=>a.fac!=='pl');if(ar.length){h+=`<div class="sec">이곳의 군세</div>`+ar.map(a=>`<button class="btn full" onclick="UI.army(G.armies.find(x=>x.id===${a.id}))"><span>${a.fac==='yt'?'🟨':'🟥'} ${a.name}</span><b>${scouted(a)?fmtN(a.troops):'≈'+fmtN(a.troops*a.estF)}</b></button>`).join('')}
   if(here){const ps=charsAt(id);h+=`<div class="sec">이곳의 인물 (${ps.length})</div>`+(ps.length?`<div class="pgrid">`+ps.map(p=>`<button class="pcard" onclick="UI.person('${p.id}')">${face(p,44)}<b>${p.name}</b><span class="mut">${p.title||'무관'}${PL.companions.includes(p.id)?' · 동행':''}</span></button>`).join('')+`</div>`:'<div class="mut">아무도 없다</div>')}
   if(g)h+=`<button class="btn full" onclick="UI.gun('${g.id}')"><span>📊 ${g.full} 지역 정보</span><span class="mut">›</span></button>`;
@@ -1829,7 +1852,9 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
   if(mine){const md=isWater(cells[PL.loc])?'배':MODE_N[plMode()];const pa=plArmy();const gd=(ME.office?ME.office.salary:0)-PL.servants.reduce((s,k)=>s+SERV[k].w,0)-(pa&&!ME.office?Math.round(pa.troops/120):0);const pd=PL.decor.reduce((s,i)=>s+(i.pr||0),0);const sg=v=>(v>=0?'+':'')+v;
    h+=ico(ICON[md]||'🚶',md,PL.horse?'눌러서 말 보기':'이동',PL.horse?noteBtn('h:')+' style="cursor:pointer"':'')+(PL.horse?noteLine('h:',()=>horseNote()):'')}
   else{const r=npcRes(c);h+=ico(ICON.금,`금 ${fmtN(r.g)}`,'금')+ico(ICON.명성,`명성 ${fmtN(r.p)}`,'명성')+ico('🏯',`가문 명성 ${fmtN(r.hs)}`,`${surOf(c)}씨 가문의 명성`)+ico(ICON.호감,`호감 ${c.op}`,'호감')}
+  if(mine){tutFlag('me');if(UI_NOTE.k&&UI_NOTE.k.startsWith('s:'))tutFlag('stat');if(G.tut)setTimeout(tutCheck,0)}
   h+=`</div><div class="sec">능력치</div>${statGrid(c)}<div class="sec">특성</div>${traitIcons(c)}`;
+  if(mine)h+=`<div class="sec">목표</div><button class="btn full" onclick="UI.goals()"><span>🪧 ${PL.goal?`<b style="color:${STAT_COL[GOALBY[PL.goal].s]}">${GOALBY[PL.goal].n}</b> · 포인트 ${gpts(PL.goal)}`:'목표를 정하지 않았다'}</span><span class="mut">›</span></button>`;
   const eq=mine?PL.items.filter(i=>i.k==='weapon'||i.k==='armor'):(PL.flags.taoyuan&&id==='guanyu'?[{n:'청룡언월도',e:{}}]:PL.flags.taoyuan&&id==='zhangfei'?[{n:'장팔사모',e:{}}]:[]);
   const icard=(ic,n,sub,t,extra)=>`<div class="pcard icard" ${tip(t)} ${extra||''}><span class="bigic">${ic}</span><b>${n}</b>${sub?`<span class="mut">${sub}</span>`:''}</div>`;
   const cards=eq.map(i=>icard(i.n==='철찰갑'?'🛡️':'🗡️',i.n,Object.entries(i.e).map(([k,v])=>k+' +'+v).join(' · ')||'장비',i.n));
@@ -1876,13 +1901,13 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
   <div class="tog" ${tip('도원결의, 장각 병사, 영천 전투 등\n게임 중 변경 불가')}><div><b>🔒 역사적 이벤트</b></div><span class="chip">${G.hist?'켬':'끔'}</span></div>
   <div class="tog" ${tip('시간에 따라 지도가 어두워지고 고을에 불이 켜진다')}><div><b>낮과 밤 밝기 변화</b></div>${sw(G.light,'G.light=!G.light;setDirty()')}</div>
   <div class="tog" ${tip('타일에 마우스를 올린 뒤 정보가 뜨기까지 걸리는 시간')}><div><b>정보 표시 지연 · <span id="hovVal">${G.hoverMs/1000}초</span></b></div><input type="range" min="0" max="1500" step="50" value="${G.hoverMs}" oninput="G.hoverMs=+this.value;document.getElementById('hovVal').textContent=(this.value/1000)+'초'" style="width:140px"></div>
-  <div class="tog" ${tip('조작법과 기본 규칙 안내')}><div><b>튜토리얼</b></div>${sw(G.tutorial,'G.tutorial=!G.tutorial')}</div>
   <div class="tog" ${tip('마우스를 올렸을 때 타일 코드·칸 번호·좌표도 함께 보인다')}><div><b>디버그 모드</b></div>${sw(G.debug,'G.debug=!G.debug;updDbg()')}</div>
   <div class="sec">소리</div>
   <div class="tog"><div><b>소리</b></div>${sw(AU.on,'AU.on=!AU.on;audInit();audVol();audSave()')}</div>
   <div class="tog" ${tip('오음계로 연주되는 배경음악. 전투 중에는 북소리가 더해진다')}><div><b>배경음악 · <span id="bgmVal">${Math.round(AU.bgmVol*100)}</span></b></div><input type="range" min="0" max="100" value="${Math.round(AU.bgmVol*100)}" oninput="AU.bgmVol=this.value/100;document.getElementById('bgmVal').textContent=this.value;audInit();audVol();audSave()" style="width:140px"></div>
   <div class="tog"><div><b>효과음 · <span id="sfxVal">${Math.round(AU.sfxVol*100)}</span></b></div><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" oninput="AU.sfxVol=this.value/100;document.getElementById('sfxVal').textContent=this.value;audInit();audVol();audSave()" onchange="sfx('coin')" style="width:140px"></div>
-  <button class="btn full" style="margin-top:14px" onclick="UI.keys()"><span>⌨ 단축키</span><span>›</span></button>
+  <button class="btn full" style="margin-top:14px" onclick="UI.enc()"><span>📖 백과사전</span><span>›</span></button>
+  <button class="btn full" onclick="UI.keys()"><span>⌨ 단축키</span><span>›</span></button>
   <button class="btn full" onclick="UI.toMenu()"><span>처음 메뉴로</span><span>›</span></button>`,()=>UI.settings(),false)},
  keys(){const chip=(a,i)=>{const cap=keyCap&&keyCap[0]===a&&keyCap[1]===i;return`<button class="btn small kchip ${cap?'on':''}" onclick="keyCap=['${a}',${i}];UI.refresh()">${cap?'키 입력…':keyName(KEYS[a][i])}</button>`};
   const grp=[['지도',['up','down','left','right','zin','zout','rotl','rotr','north','home','mode','modeb']],['시간',['pause','faster','slower','spd1','spd2','spd3','spd4']],['탭',['t_me','t_place','t_realm','t_army','t_log']],['기타',['debug','mute']]];
@@ -1915,7 +1940,7 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
  csToggle(id,r){const cs=UI.cs;if(r==='gen'){cs.gen=cs.gen===id?null:id;cs.deps=cs.deps.filter(x=>x!==id);if(cs.adv===id)cs.adv=null}
   else if(r==='deps'){if(cs.deps.includes(id))cs.deps=cs.deps.filter(x=>x!==id);else if(cs.deps.length<2){cs.deps.push(id);if(cs.gen===id)cs.gen=null;if(cs.adv===id)cs.adv=null}else toastMsg('부장은 2명까지')}
   else{cs.adv=cs.adv===id?null:id;if(cs.gen===id)cs.gen=null;cs.deps=cs.deps.filter(x=>x!==id)}UI.refresh()},
- csGo(){const cs=UI.cs;const t=towns[cs.tid];let n=0;for(const id of UI._csSrc){const x=towns[id];const d=draftOf(x);n+=d;x.pop-=d;x.drafted=G.day+DRAFT_DAYS}
+ csGo(){goalXp('conscript',25);const cs=UI.cs;const t=towns[cs.tid];let n=0;for(const id of UI._csSrc){const x=towns[id];const d=draftOf(x);n+=d;x.pop-=d;x.drafted=G.day+DRAFT_DAYS}
   (G.levies=G.levies||[]).push({city:t.id,troops:n,ready:G.day+UI._csNeed,gen:cs.gen,deps:[...cs.deps],adv:cs.adv});
   const offs=[cs.gen,...cs.deps,cs.adv].filter(Boolean);
   if(offs.includes(ME.id)&&PL.loc!==t.cell){const p=findPath(PL.loc,t.cell,plMode());if(p)startTravel(PL,p.path,plMode())}
@@ -2006,23 +2031,266 @@ const TIP=document.createElement('div');TIP.id='tip';document.body.appendChild(T
 function hideTip(){TIP.style.display='none'}
 document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){hideTip();return}TIP.innerHTML=esc(el.dataset.tip).split('\n').map(l=>{const i=l.indexOf('\t');if(i<0)return`<div>${l}</div>`;const v=l.slice(i+1);return`<div class="trow"><span>${l.slice(0,i)}</span><span class="${/^[-−]/.test(v)?'neg':''}">${v}</span></div>`}).join('');TIP.style.display='block';const r=el.getBoundingClientRect();const w=TIP.offsetWidth,h=TIP.offsetHeight;TIP.style.left=clamp(r.left+r.width/2-w/2,6,innerWidth-w-6)+'px';TIP.style.top=(r.top-h-8<6?r.bottom+8:r.top-h-8)+'px'});
 
+// ================= 새 체계 =================
+// ================= 백과사전 =================
+const TBEH={
+ 총명:'새로운 것을 배우는 일을 즐긴다. 서원과 명사를 자주 찾고, 계략을 들키지 않게 짠다.',
+ 천재:'남이 못 보는 길을 찾는다. 큰 계책을 세우고 학문과 병법을 함께 닦는다. 평범한 주군 밑에 오래 있지 않는다.',
+ 우둔:'복잡한 일을 피하고 하던 일을 되풀이한다. 계략에 잘 넘어간다.',
+ 미모:'사람을 만나고 연회에 나가는 일을 좋아한다. 혼인 상대로 인기가 많다.',
+ 거구:'앞장서서 싸우고 일기토를 마다하지 않는다. 사람들이 보기만 해도 기가 눌린다.',
+ 강건:'병에 잘 걸리지 않고 오래 산다. 먼 길과 거친 행군을 견딘다.',
+ '제왕의 상':'사람들이 자연스레 따른다. 스스로 큰 뜻을 품기 쉽고, 윗사람에게는 경계를 받는다.',
+ 왜소:'몸싸움을 피하고 말이나 꾀로 일을 풀려 한다.',
+ 인자:'백성과 아랫사람을 아낀다. 약탈·학살을 꺼리고, 굶주린 사람을 보면 재물을 나눈다. 잔인한 인물을 싫어한다.',
+ 관대:'선물과 상을 아끼지 않는다. 아랫사람의 잘못을 쉽게 용서해 따르는 사람이 많지만 금이 잘 모이지 않는다.',
+ 탐욕:'금을 모으는 일을 가장 먼저 한다. 세금을 무겁게 매기고 뇌물을 잘 받으며, 점령하면 약탈을 고르기 쉽다.',
+ 야심:'더 높은 관직과 더 넓은 땅을 노린다. 주군이 약해 보이면 반역이나 독립을 꾀한다.',
+ 용감:'적이 많아도 물러서지 않는다. 먼저 공격하고 일기토에 나서며, 후퇴를 늦게 한다.',
+ 겁쟁이:'위험한 싸움을 피하고 불리하면 곧 후퇴한다. 성에 틀어박혀 지키는 쪽을 고른다.',
+ 성급:'생각보다 몸이 먼저 나간다. 도발에 잘 넘어가고, 준비가 덜 된 채 출진하기도 한다.',
+ 침착:'불리해도 흔들리지 않는다. 기다렸다가 때를 보아 움직이고, 도발에 넘어가지 않는다.',
+ 오만:'아랫사람과 자기보다 약해 보이는 사람을 깔본다. 남의 충고를 잘 듣지 않는다.',
+ 겸손:'자신을 낮추고 남의 말을 잘 듣는다. 인재가 모이기 쉽다.',
+ 의심:'남을 쉽게 믿지 않는다. 계략을 잘 알아채지만 충신을 의심해 내치기도 한다.',
+ 정직:'거짓말을 하지 않는다. 계략·이간질을 쓰지 않고, 약속을 지킨다.',
+ 기만:'속내를 숨기고 거짓말을 꺼리지 않는다. 이간질과 음모를 즐겨 쓴다.',
+ 근면:'쉬지 않고 맡은 일을 한다. 관직 업무와 지역 개발에 힘쓴다.',
+ 나태:'일을 미루고 편한 것을 찾는다. 맡은 지역의 개발이 더디다.',
+ 잔인:'적과 백성에게 가혹하다. 약탈과 처형을 꺼리지 않아 두려움을 사지만 민심을 잃는다.',
+ 애주가:'주점과 연회를 자주 찾는다. 술자리에서 사람을 사귀지만 실수도 한다.',
+ 박학:'책을 가까이하고 명사와 교류한다. 학문으로 이름을 얻으려 한다.',
+ '역전의 용사':'싸움에 익숙하다. 군세를 맡기면 잘 무너지지 않는다.',
+ 수과슬:'타고난 생김새일 뿐 행동에는 영향이 없다. 사람들이 귀인의 상이라 여긴다.',
+ 대이:'타고난 생김새일 뿐 행동에는 영향이 없다. 사람들이 복이 많은 상이라 여긴다.',
+ 미염:'수염을 아낀다. 행동에는 영향이 없지만 사람들의 눈길을 끈다.',
+ 표두환안:'생김새가 사나워 사람들이 두려워한다. 행동에는 영향이 없다.',
+ '단련된 몸':'몸을 계속 단련한다. 승마와 무예 수련을 즐긴다.',
+ 상처:'다친 몸을 아낀다. 의원을 찾아 치료하면 사라진다.',
+ 병약:'몸을 아끼고 먼 길과 출진을 꺼린다. 일찍 죽기 쉽다.',
+ 병듦:'의원을 찾아 치료하려 한다. 치료하지 않으면 죽을 위험이 크다.',
+ 중상:'움직이기 어렵다. 의원에서 오래 치료해야 하고, 치료하지 않으면 죽을 위험이 크다.'};
+const TCAT_D={선천:'태어날 때부터 가진 특성. 대개 평생 바뀌지 않고 자식에게 이어지기도 한다.',성격:'마음가짐과 버릇. 행동 양식을 정하며, 겪은 일에 따라 새로 생기거나 사라진다.',육체:'몸의 생김새와 상태. 다치거나 병들면 생기고, 의원에서 치료하면 사라지는 것도 있다.'};
+const STAT_USE={계책:'정찰, 소문 듣기, 계략. 도관 수양과 정찰로 오른다.',통솔:'군세 전력과 사기. 징집할 때 장군의 통솔이 전력을 정한다. 훈련과 전투 승리로 오른다.',기량:'일기토, 짐승 사냥, 정찰 중 몸싸움, 다칠 확률. 승마 수련과 일기토로 오른다.',매력:'대화·선물·등용·혼인, 명사 교류, 관직 청원. 술자리와 대화로 오른다.',지능:'학문, 은사의 가르침, 참모가 되었을 때 군세 전력. 서원 학문으로 오른다.',관리:'관직 업무의 개발 속도, 장사, 고을 다스리기. 관직 업무와 장사로 오른다.'};
+const HIST_ENC=[
+ ['한의 건국','기원전 206년 유방이 진을 무너뜨린 뒤 항우와 다툰 끝에 기원전 202년 황제에 올라 한을 세웠다. 도읍은 장안이었다. 이 시기를 전한(서한)이라 부른다.'],
+ ['신과 광무중흥','외척 왕망이 9년에 제위를 빼앗아 신을 세웠으나 무리한 개혁으로 나라가 어지러워지고 녹림·적미의 봉기로 무너졌다. 25년 한 황실의 먼 친척 유수(광무제)가 낙양을 도읍으로 한을 다시 세웠다. 이때부터를 후한(동한)이라 한다.'],
+ ['후한의 행정 구역','나라를 13주(사례·예·기·연·서·청·형·양·익·량·병·유·교)로 나누고, 주 아래에 군과 국(제후왕의 봉지), 그 아래에 현을 두었다. 주에는 자사(뒤에 주목), 군에는 태수, 국에는 상, 현에는 현령이나 현장이 있다. 게임 지도의 주·군 구분이 이를 따른다.'],
+ ['조정과 관직','태위·사도·사공의 삼공과 그 아래 구경이 나랏일을 나누어 맡았다. 하지만 실제 권력은 상서대와 황제 곁의 사람들에게 있었다. 대장군은 흔히 황후의 집안 사람이 맡아 조정을 휘둘렀다.'],
+ ['외척과 환관','어린 황제가 잇따라 즉위하면서 황태후의 집안(외척)과 황제 곁의 환관이 번갈아 권력을 잡았다. 159년 환제가 환관과 손잡고 외척 양기를 몰아낸 뒤로 환관의 힘이 커졌다.'],
+ ['당고의 화','166년과 169년, 환관을 비판한 선비들을 붕당으로 몰아 벼슬길을 막고 가두거나 죽인 사건이다. 이름난 선비들이 조정에서 밀려나면서 사람들의 마음이 한 황실에서 멀어졌다.'],
+ ['영제와 매관매직','168년 즉위한 영제는 서원에서 관직을 돈을 받고 팔았다. 돈을 내고 지방관이 된 이들은 본전을 찾으려 백성을 쥐어짰고, 굶주린 백성이 늘었다.'],
+ ['태평도와 황건적','거록의 장각은 부적과 물로 병을 고친다며 태평도를 퍼뜨려 십여 년 만에 수십만 신도를 모았다. 신도를 36방으로 나누어 다스리다가 184년 일제히 일어났다. 머리에 누런 두건을 둘러 황건적이라 불렸다.'],
+ ['하진과 십상시','189년 영제가 죽자 대장군 하진이 환관을 없애려다 오히려 환관들에게 죽었다. 원소가 군사를 이끌고 궁에 들어가 환관을 몰살했고, 그 틈에 서량의 동탁이 낙양에 들어왔다.'],
+ ['동탁과 반동탁연합','동탁은 소제를 폐하고 헌제를 세워 조정을 쥐었다. 190년 관동의 제후들이 원소를 맹주로 연합해 일어나자 동탁은 낙양을 불태우고 장안으로 도읍을 옮겼다.'],
+ ['군웅할거','192년 동탁이 여포에게 죽은 뒤 조정은 힘을 잃고 각지의 군웅이 땅을 다투었다. 196년 조조가 헌제를 허현으로 맞아들여 천자를 끼고 제후를 호령하게 된다.'],
+ ['연호','광화(178~184) → 중평(184~189) → 초평(190~193) → 흥평(194~195) → 건안(196~220). 게임 날짜 옆에 그해의 연호가 함께 나온다.']];
+const ANIMALS=[
+ ['말','이동','말을 타면 걷는 것보다 두 배 빠르다. 말에는 체력(최대 100)이 있어서 질주하면 칸마다 12씩 줄고, 쉬거나 천천히 가면 다시 찬다. 체력이 30 이상이어야 질주할 수 있다. 마구간에서 사거나(금 40) 쉬게 하거나 바꿀 수 있다.'],
+ ['보통 말','이동','적갈마·청총마·백마·흑마·황표마·오추마 등 털빛으로 부르는 보통 말. 마구간에서 살 수 있고, 지치면 금 15에 새 말로 바꿀 수 있다.'],
+ ['적로','명마','이마에 흰 점이 있는 명마. 주인을 해친다는 말이 있었으나 유비는 개의치 않고 탔다. 명마는 바꿀 수 없다.'],
+ ['조황비전','명마','누런 털빛의 명마로 조조가 탔다고 전한다. 명마는 바꿀 수 없다.'],
+ ['적토마','명마','하루에 천 리를 달린다는 붉은 명마. 동탁이 여포에게 주었다. (아직 게임에 나오지 않는다)'],
+ ['범','짐승','산과 숲을 지나다 마주칠 수 있다. 기량 판정으로 사냥하면 명성과 금(가죽)을 얻고, 실패하면 다친다.'],
+ ['표범','짐승','남쪽 정글에서 범 대신 나타난다. 사냥 방법은 범과 같다.']];
+function encList(){if(encList._L)return encList._L;const L=[];
+ HIST_ENC.forEach(([n,b],i)=>L.push({id:'h:'+i,cat:'한나라 역사',n,b}));
+ for(const k of STATS)L.push({id:'s:'+k,cat:'능력치',n:k,b:`<p>${STAT_USE[k]}</p><div class="row"><span>낮음 (6 이하)</span></div><p class="mut">${STAT_DESC[k][0]}</p><div class="row"><span>중간 (7~12)</span></div><p class="mut">${STAT_DESC[k][1]}</p><div class="row"><span>높음 (13 이상)</span></div><p class="mut">${STAT_DESC[k][2]}</p><p class="mut">관련 행동을 하면 경험치가 쌓이고, 10이 차면 1 오른다. 특성·장비·장식품·하인도 능력치를 더하거나 뺀다.</p>`});
+ for(const t in TRAITS){const [cat,e,d]=TRAITS[t];const ef=Object.entries(e).map(([k,v])=>`${k} ${v>0?'+':''}${v}`).join(' · ');
+  L.push({id:'t:'+t,cat:'특성',sub:cat,n:t,ic:TICON[t],b:`<p><span class="chip">${cat}</span> ${TDESC[t]||d}</p><div class="row"><span>능력치</span><b>${ef||'없음'}</b></div><div class="row"><span>얻는 법</span><b>${/획득/.test(d)?'행동으로 얻는다':/치료/.test(d)?'다치거나 병들어 생긴다':cat==='선천'?'타고난다':'성품으로 지닌다'}</b></div><div class="sec">행동 양식</div><p>${TBEH[t]||''}</p><p class="mut">${TCAT_D[cat]}</p>`})}
+ for(const k in ITEMS){const it=ITEMS[k];const ef=Object.entries(it.e).map(([a,v])=>a+' +'+v).join(' · ');L.push({id:'i:'+k,cat:'장비',sub:{weapon:'무기',armor:'갑옷',decor:'장식품'}[it.k],n:it.n,ic:it.k==='armor'?'🛡':it.k==='weapon'?'🗡':'🏮',b:`<div class="row"><span>종류</span><b>${{weapon:'무기',armor:'갑옷',decor:'장식품 (저택에 둔다)'}[it.k]}</b></div><div class="row"><span>효과</span><b>${[ef,it.d].filter(Boolean).join(' · ')||'없음'}</b></div><div class="row"><span>값</span><b>${it.p?'금 '+it.p:'살 수 없다'}</b></div><p class="mut">${it.k==='decor'?'잡화점·시장에서 사서 저택에 두면 효과가 난다.':'대장간에서 사서 장착하면 효과가 난다.'}${k==='쌍고검'?' 도원결의 때 장세평·소쌍이 내놓은 철로 만든 유비의 두 자루 검.':''}</p>`})}
+ L.push({id:'i:청룡언월도',cat:'장비',sub:'무기',n:'청룡언월도',ic:'🗡',b:'<p>관우의 큰 칼. 무게가 82근이라 한다. (관우만 지닌다)</p>'});
+ L.push({id:'i:장팔사모',cat:'장비',sub:'무기',n:'장팔사모',ic:'🗡',b:'<p>장비의 긴 창. 길이가 1장 8척이고 끝이 뱀처럼 굽었다. (장비만 지닌다)</p>'});
+ ANIMALS.forEach(([n,s,b])=>L.push({id:'a:'+n,cat:'동물',sub:s,n,ic:s==='짐승'?'🐯':'🐎',b:`<p>${b}</p>`}));
+ return encList._L=L}
+UI.enc=function(id){if(typeof id==='string'&&id.includes(':')){UI.encE(id);return}UI._encQ=UI._encQ||'';UI._encC=UI._encC||'전체';
+ const cats=['전체','한나라 역사','능력치','특성','장비','동물'];
+ const h=`<input id="encQ" class="encq" placeholder="🔍 찾을 낱말 (예: 기량, 말, 황건)" value="${esc(UI._encQ)}" oninput="UI._encQ=this.value;UI.encDraw()"><div class="encCats">${cats.map(c=>`<button class="btn small ${c===UI._encC?'on':''}" onclick="UI._encC='${c}';UI.refresh()">${c}</button>`).join('')}</div><div id="encList"></div>`;
+ UI.open('📖 백과사전',h,()=>UI.enc(),false);UI.encDraw()};
+UI.encDraw=function(){const q=(UI._encQ||'').trim();const L=encList().filter(e=>(UI._encC==='전체'||e.cat===UI._encC)&&(!q||(e.n+' '+e.cat+' '+(e.sub||'')+' '+e.b.replace(/<[^>]+>/g,'')).includes(q)));
+ let h='',last='';for(const e of L){if(e.cat!==last){h+=`<div class="sec">${e.cat}</div>`;last=e.cat}const snip=q&&!e.n.includes(q)?(()=>{const t=e.b.replace(/<[^>]+>/g,' ');const i=t.indexOf(q);return i<0?'':'…'+t.slice(Math.max(0,i-12),i+24).trim()+'…'})():'';
+  h+=`<button class="btn full encrow" onclick="UI.encE('${e.id.replace(/'/g,"\\'")}')"><span>${e.ic?e.ic+' ':''}${e.n}${e.sub?` <span class="mut">${e.sub}</span>`:''}${snip?`<br><span class="mut" style="font-size:11px">${snip}</span>`:''}</span><span class="mut">›</span></button>`}
+ const el=$('#encList');if(el)el.innerHTML=h||'<div class="mut" style="margin-top:12px">찾는 내용이 없다</div>'};
+UI.encE=function(id){const e=encList().find(x=>x.id===id);if(!e){UI.enc();return}if(id.startsWith('t:'))tutFlag('enc');
+ UI.open(e.n,`<div class="mut" style="margin-bottom:6px">${e.cat}${e.sub?' · '+e.sub:''}</div><div class="encBody">${e.b}</div>`,()=>UI.encE(id),false)};
+
+// ===== 특성 말풍선 (마우스를 올리면, 옆의 ⓘ를 누르면 백과사전) =====
+const RT=document.createElement('div');RT.id='rtip';document.body.appendChild(RT);let rtT=null,rtEl=null;
+function rtShow(el){clearTimeout(rtT);const t=el.dataset.tr;rtEl=el;RT.innerHTML=`<span>${esc(traitNote(t))}</span><button class="rti" onclick="event.stopPropagation();rtHide(true);UI.encE('t:${t}')" title="자세히">i</button>`;RT.style.display='flex';
+ const r=el.getBoundingClientRect();const w=Math.min(300,innerWidth-16);RT.style.maxWidth=w+'px';const rw=RT.offsetWidth;RT.style.left=clamp(r.left+r.width/2-rw/2,8,innerWidth-rw-8)+'px';RT.style.top=(r.bottom+6+RT.offsetHeight>innerHeight?r.top-RT.offsetHeight-6:r.bottom+6)+'px'}
+function rtHide(now){clearTimeout(rtT);if(now){RT.style.display='none';rtEl=null}else rtT=setTimeout(()=>{RT.style.display='none';rtEl=null},260)}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tr]');if(el){if(el!==rtEl)rtShow(el);else clearTimeout(rtT);return}if(e.target.closest&&e.target.closest('#rtip')){clearTimeout(rtT);return}if(rtEl)rtHide()});
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-tr]');if(el){if(rtEl===el&&RT.style.display==='flex')rtHide(true);else rtShow(el);return}if(!(e.target.closest&&e.target.closest('#rtip')))rtHide(true)},true);
+
+// ================= 목표와 성장 =================
+// 이점 효과: st 능력치, pow 내 군세 전력, mor 전투 사기 손실 감소, adv 참모 효과, siege 공성 일수, mv 이동 속도, enc 조우 감소, upk 군세 유지비 감소,
+// draft 징병 비율, duel 일기토, duelP 일기토 명성, wound 다칠 확률 감소, ride 말 체력 소모 감소, court 알현 명성, petition 관직 청원, gold 매달 금, talk 대화 호감,
+// talent 인재 찾기, hire 등용 호감 조건 완화, help 일손 명성, pres 매달 명성, house 매달 가문 명성, life 죽을 확률 감소, xp 능력치 경험, study 학문 명성, wage 하인 급료 감소, scout 정찰 발각 감소, loot 약탈 금
+const GOALS=[
+ {id:'assassin',s:'계책',n:'암살',d:'그림자 속에서 걸림돌을 없앤다',acts:['scout','plot'],p:[['그림자 걸음',{scout:.5},'직접 정찰할 때 들킬 확률 절반'],['독 지식',{st:{계책:1}}],['밤의 손',{st:{기량:1}},'','암살 성공률 +15%'],['죽음의 명부',{st:{계책:2}},'','암살이 들킬 확률 절반']]},
+ {id:'schemer',s:'계책',n:'책략 참모',d:'주군 곁에서 계책을 낸다',acts:['siege','battleDay','plot'],p:[['형세 판단',{adv:.5},'참모 효과 ×1.5'],['기책',{st:{계책:1}}],['허실',{siege:3},'공성 일수 −3일'],['신산귀모',{st:{계책:2},pow:.05},'내 군세 전력 +5%']]},
+ {id:'rebel',s:'계책',n:'반역',d:'때가 오면 위를 친다',acts:['plot','occupy'],p:[['숨은 칼',{st:{계책:1}}],['결탁',{st:{매력:1}},'','반역에 동조할 인물의 호감 +20'],['때를 기다림',{st:{계책:1},loot:.2},'약탈로 얻는 금 +20%'],['찬탈',{st:{계책:1,통솔:1}},'','반역에 성공하면 정통성 감소가 절반']]},
+ {id:'general',s:'통솔',n:'명장',d:'싸우면 이기는 장수',acts:['battleWin','train','battleDay'],p:[['진법',{pow:.05},'내 군세 전력 +5%'],['군기',{mor:.15},'전투 중 사기 손실 −15%'],['용병술',{st:{통솔:1}}],['백전백승',{pow:.1,st:{통솔:1}},'내 군세 전력 +10%']]},
+ {id:'raider',s:'통솔',n:'유격대',d:'빠르게 치고 빠진다',acts:['march','scout','ride'],p:[['빠른 발',{mv:.1},'이동 속도 +10%'],['길잡이',{enc:.3},'이동 중 조우 −30%'],['기습',{st:{통솔:1}}],['신출귀몰',{mv:.1,enc:.3},'이동 속도 +10%, 조우 −30%']]},
+ {id:'grand',s:'통솔',n:'대장군',d:'대군을 모으고 거느린다',acts:['conscript','battleWin','train'],p:[['병참',{upk:.25},'군세 유지비 −25%'],['징병관',{draft:.02},'징병 비율 +2%p'],['위엄',{st:{통솔:1}}],['대군 지휘',{draft:.03,pow:.05},'징병 비율 +3%p, 전력 +5%']]},
+ {id:'duelist',s:'기량',n:'단기접전',d:'일기토로 이름을 떨친다',acts:['duel','hunt'],p:[['받아치기',{duel:.05},'일기토 승률 +5%p'],['기세',{st:{기량:1}}],['장수 베기',{duelP:.5},'일기토 승리 명성 +50%'],['무쌍',{duel:.1,st:{기량:1}},'일기토 승률 +10%p']]},
+ {id:'champion',s:'기량',n:'일당백',d:'홀로 백 명을 당한다',acts:['battleWin','hunt','train'],p:[['단련',{st:{기량:1}}],['철벽',{wound:.5},'다칠 확률 절반'],['돌파',{pow:.05},'내 군세 전력 +5%'],['만부부당',{st:{기량:2}}]]},
+ {id:'special',s:'기량',n:'기마·궁술',d:'말과 활을 다룬다',acts:['ride','hunt','duel'],p:[['기마술',{ride:.3},'말 체력 소모 −30%'],['궁술',{st:{기량:1}}],['기사',{pow:.03,mv:.05},'전력 +3%, 이동 +5%'],['신궁',{duel:.05,st:{기량:1}},'일기토 승률 +5%p']]},
+ {id:'flatterer',s:'매력',n:'간신',d:'윗사람의 마음을 산다',acts:['court','petition','talk'],p:[['달콤한 말',{court:1},'알현할 때 명성 +1'],['뇌물',{petition:.15},'관직 청원 성공 +15%p'],['줄타기',{st:{매력:1}}],['총애',{gold:10},'매달 금 +10']]},
+ {id:'recruiter',s:'매력',n:'포섭',d:'사람을 끌어모은다',acts:['talk','hire'],p:[['첫인상',{talk:3},'대화 호감 +3'],['인재 감별',{talent:.2},'인재 찾기 성공 +20%p'],['넓은 인맥',{st:{매력:1}}],['삼고초려',{hire:15},'등용에 필요한 호감 −15']]},
+ {id:'populist',s:'매력',n:'민중',d:'백성의 마음을 얻는다',acts:['help','drink','pray'],p:[['민심',{help:1},'일손 돕기 명성 +1'],['덕망',{pres:1},'매달 명성 +1'],['의로운 이름',{st:{매력:1}}],['만민의 어버이',{pres:1,st:{매력:1}},'매달 명성 +1']]},
+ {id:'mystic',s:'지능',n:'술법',d:'하늘과 땅의 이치를 다룬다',acts:['temple','sage','pray'],p:[['천기 관측',{st:{지능:1}}],['부적',{life:.15},'죽을 확률 −15%'],['도술',{st:{계책:1}},'','날씨를 바꾸는 술법'],['귀신 부림',{st:{지능:2}},'','적 군세의 사기를 떨어뜨리는 술법']]},
+ {id:'tactician',s:'지능',n:'군사 참모',d:'지도를 읽고 군을 움직인다',acts:['sage','siege','battleDay'],p:[['지도 읽기',{mv:.05},'이동 속도 +5%'],['병법서',{st:{지능:1}}],['정세 파악',{adv:.5,siege:2},'참모 효과 ×1.5, 공성 −2일'],['와룡',{st:{지능:1},pow:.05},'내 군세 전력 +5%']]},
+ {id:'scholar',s:'지능',n:'학술',d:'학문으로 이름을 남긴다',acts:['study','scholar'],p:[['독서',{xp:.1},'능력치 경험 +10%'],['경학',{st:{지능:1}}],['문하생',{study:1},'학문을 마치면 명성 +1'],['대학자',{xp:.15,pres:1},'능력치 경험 +15%, 매달 명성 +1']]},
+ {id:'governor',s:'관리',n:'지역 관리',d:'맡은 땅을 잘 다스린다',acts:['office','trade'],p:[['세무',{gold:5},'매달 금 +5'],['실무',{st:{관리:1}}],['치수',{st:{관리:1}},'','지역 농업 개발 +10%'],['목민관',{gold:10,st:{관리:1}},'매달 금 +10']]},
+ {id:'leader',s:'관리',n:'지도자',d:'세력을 이끈다',acts:['conscript','occupy','office'],p:[['인사',{st:{관리:1}}],['군정',{draft:.02},'징병 비율 +2%p'],['패도',{house:1},'매달 가문 명성 +1'],['패업',{st:{관리:1,매력:1},pres:1},'매달 명성 +1']]},
+ {id:'family',s:'관리',n:'가정',d:'가문을 일으킨다',acts:['family','heal','pray'],p:[['가훈',{house:1},'매달 가문 명성 +1'],['집안 살림',{wage:.25},'하인 급료 −25%'],['장수',{life:.2},'죽을 확률 −20%'],['명문가',{house:1,st:{매력:1}},'매달 가문 명성 +1']]}];
+const GOALBY=Object.fromEntries(GOALS.map(g=>[g.id,g]));const PCOST=[1,1,2,3];const GXP_PT=100,GOAL_CD=360;
+const STAT_COL={계책:'#7a4fa3',통솔:'#b8402f',기량:'#c07a1e',매력:'#c0507a',지능:'#3b78b8',관리:'#3f8a4a'};
+function gpts(gid){if(!PL)return 0;const got=Math.floor(((PL.gxp||{})[gid]||0)/GXP_PT);const sp=(PL.perks||[]).filter(k=>k.startsWith(gid+':')).reduce((s,k)=>s+PCOST[+k.split(':')[1]],0);return got-sp}
+function hasPerk(gid,i){return !!PL&&(PL.perks||[]).includes(gid+':'+i)}
+function perkOk(gid,i){if(i<2)return true;if(i===2)return hasPerk(gid,0)||hasPerk(gid,1);return hasPerk(gid,2)}
+function pk(key){if(!PL||!PL.perks)return 0;let v=0;for(const k of PL.perks){const [gid,i]=k.split(':');const e=GOALBY[gid].p[+i][1];if(e[key])v+=e[key]}return v}
+function pkSt(k){if(!PL||!PL.perks)return 0;let v=0;for(const x of PL.perks){const [gid,i]=x.split(':');const e=GOALBY[gid].p[+i][1];if(e.st&&e.st[k])v+=e.st[k]}return v}
+function goalXp(tag,n){if(!PL)return;PL.gxp=PL.gxp||{};for(const g of GOALS){if(!g.acts.includes(tag))continue;const before=gpts(g.id);PL.gxp[g.id]=(PL.gxp[g.id]||0)+n*(PL.goal===g.id?3:1);if(PL.goal===g.id&&gpts(g.id)>before){sfx('level');toastMsg(`🪧 ${g.n}: 이점 포인트를 얻었다`)}}}
+function buyPerk(gid,i){if(hasPerk(gid,i)||!perkOk(gid,i)||gpts(gid)<PCOST[i])return;PL.perks=PL.perks||[];PL.perks.push(gid+':'+i);sfx('level');toastMsg(`이점 <b>${GOALBY[gid].p[i][0]}</b>을(를) 얻었다`);updTop();UI.refresh()}
+function setGoal(gid){if(PL.goal===gid)return;if(PL.goal&&PL.goalSet!=null&&G.day-PL.goalSet<GOAL_CD){toastMsg(`목표는 ${GOAL_CD-(G.day-PL.goalSet)}일 뒤에 바꿀 수 있다`);return}PL.goal=gid;PL.goalSet=G.day;sfx('event');toastMsg(`목표를 <b>${GOALBY[gid].n}</b>(으)로 정했다`);updTop();UI.refresh()}
+function perkTxt(p){const e=p[1];const parts=[];if(e.st)parts.push(Object.entries(e.st).map(([k,v])=>k+' +'+v).join(' · '));if(p[2])parts.push(p[2]);return parts.join(' · ')}
+UI.goals=function(sel){sel=sel||UI._gSel||PL.goal||'general';UI._gSel=sel;const g=GOALBY[sel];
+ const S=405,cx=0,cy=0;let svg=`<svg class="gweb" viewBox="${-S} ${-S} ${S*2} ${S*2}">`;
+ const pos=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r];
+ // 능력치 고리
+ STATS.forEach((s,si)=>{const a0=(si*60-90-28)*Math.PI/180,a1=(si*60-90+28)*Math.PI/180;const r=48;const [x0,y0]=pos(r,a0),[x1,y1]=pos(r,a1);svg+=`<path d="M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}" stroke="${STAT_COL[s]}" stroke-width="18" fill="none" opacity=".85"/>`;const [lx,ly]=pos(r,(si*60-90)*Math.PI/180);svg+=`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${s}</text>`});
+ svg+=`<circle r="30" fill="#1b212b" stroke="#c9a55a" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" fill="#e2c27a">${ME.name.slice(0,2)}</text>`;
+ GOALS.forEach((G2,gi)=>{const si=STATS.indexOf(G2.s);const k=GOALS.filter(x=>x.s===G2.s).indexOf(G2);const a=((si*60-90)+(k-1)*19)*Math.PI/180;const col=STAT_COL[G2.s];const cur=G2.id===sel;const chosen=PL.goal===G2.id;
+  const P0=pos(108,a),P1=pos(172,a-.06),P2=pos(172,a+.06),P3=pos(230,a),P4=pos(282,a),L=pos(318,a);const [sx,sy]=pos(58,a);
+  const ln=(A,B,on)=>`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${on?col:'#8a7a5a'}" stroke-width="${on?3:1.5}" opacity="${on?1:.5}"/>`;
+  svg+=ln([sx,sy],P0,chosen)+ln(P0,P1,hasPerk(G2.id,0))+ln(P0,P2,hasPerk(G2.id,1))+ln(P1,P3,hasPerk(G2.id,2)&&hasPerk(G2.id,0))+ln(P2,P3,hasPerk(G2.id,2)&&hasPerk(G2.id,1))+ln(P3,P4,hasPerk(G2.id,3));
+  const node=(P,i)=>{const own=hasPerk(G2.id,i),ok=perkOk(G2.id,i)&&gpts(G2.id)>=PCOST[i];return`<circle cx="${P[0]}" cy="${P[1]}" r="${i===3?12:9}" fill="${own?col:ok?'#f1e4c4':'#3a3328'}" stroke="${own||ok?col:'#6a5a44'}" stroke-width="2.4" ${ok&&!own?'class="gpulse"':''}/>`};
+  svg+=`<g style="cursor:pointer" onclick="UI.goals('${G2.id}')"><circle cx="${P0[0]}" cy="${P0[1]}" r="15" fill="${chosen?col:'#2a2a2a'}" stroke="${cur?'#ffd76a':col}" stroke-width="${cur?4:2.5}"/>${node(P1,0)}${node(P2,1)}${node(P3,2)}${node(P4,3)}<text x="${P0[0]}" y="${P0[1]+4.5}" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">${gpts(G2.id)>0?gpts(G2.id):''}</text>`;
+  const anc=Math.cos(a)>.3?'start':Math.cos(a)<-.3?'end':'middle';svg+=`<text x="${L[0]}" y="${L[1]+5}" text-anchor="${anc}" font-size="${cur?21:18}" font-weight="${cur||chosen?800:500}" fill="${cur?'#ffd76a':chosen?col:'#d8c9a6'}">${G2.n}</text></g>`});
+ svg+='</svg>';
+ const xp=(PL.gxp||{})[sel]||0;const cd=PL.goal&&PL.goalSet!=null?Math.max(0,GOAL_CD-(G.day-PL.goalSet)):0;
+ let h=`<div class="gwrap">${svg}</div>`;
+ h+=`<div class="row"><span>지금 목표</span><b>${PL.goal?`<span style="color:${STAT_COL[GOALBY[PL.goal].s]}">${GOALBY[PL.goal].n}</span> · ${GOALBY[PL.goal].s}`:'정하지 않음'}</b></div>`;
+ h+=`<div class="sec" style="color:${STAT_COL[g.s]}">${g.s} · ${g.n}</div><div class="mut" style="margin-bottom:4px">${g.d}</div>`;
+ h+=`<div class="row"><span>경험치</span><b>${xp%GXP_PT} / ${GXP_PT} · 남은 포인트 ${gpts(sel)}</b></div><div class="gbar"><i style="width:${xp%GXP_PT}%;background:${STAT_COL[g.s]}"></i></div>`;
+ h+=`<div class="mut" style="font-size:12px;margin:4px 0 8px">경험치를 얻는 행동: ${g.acts.map(a=>GACT_N[a]).join(', ')}${PL.goal===sel?' · 지금 목표라서 3배':''}</div>`;
+ h+=g.p.map((p,i)=>{const own=hasPerk(sel,i),ok=perkOk(sel,i),can=ok&&gpts(sel)>=PCOST[i]&&!own;return`<div class="perk ${own?'own':''}" style="border-color:${own?STAT_COL[g.s]:''}"><div><b>${['Ⅰ','Ⅰ','Ⅱ','Ⅲ'][i]} ${p[0]}</b> <span class="mut">${PCOST[i]}점</span><div class="mut" style="font-size:12px">${perkTxt(p)}${p[3]?`<br><span style="opacity:.75">준비 중: ${p[3]}</span>`:''}</div></div>${own?'<span class="chip g">얻음</span>':`<button class="btn small ${can?'prim':''}" ${can?'':'disabled'} onclick="buyPerk('${sel}',${i})">${ok?'얻기':i===2?'Ⅰ 필요':'Ⅱ 필요'}</button>`}</div>`}).join('');
+ h+=PL.goal===sel?'':`<button class="btn prim full" style="margin-top:10px" ${cd?'disabled':''} onclick="setGoal('${sel}')"><span>🪧 ${g.n}을(를) 목표로 정한다</span><span class="mut">${cd?cd+'일 뒤':'1년 동안 못 바꿈'}</span></button>`;
+ UI.open('🪧 목표',josa(h),()=>UI.goals(UI._gSel),false)};
+const GACT_N={scout:'정찰',plot:'소문 듣기·계략',siege:'공성',battleDay:'전투',occupy:'점령',battleWin:'전투 승리',train:'병사 훈련',march:'군세 행군',ride:'승마 수련',conscript:'징집',duel:'일기토',hunt:'짐승 사냥',court:'알현',petition:'관직 청원',talk:'대화·선물',hire:'인재 찾기·등용',help:'일손 돕기·난민 구제',drink:'술자리',pray:'참배·기도',temple:'도관 수양',sage:'은사 방문',study:'서원 학문',scholar:'명사 교류',office:'관직 업무',trade:'장사',family:'혼인·출산',heal:'치료'};
+
+// ================= 공성과 점령 =================
+function garOf(t){if(t.gar==null)t.gar=Math.round((t.pop||5000)*(t.tier>=2||t.dist?.05:.03));return t.gar}
+function siegeArmyAt(cell){return G.armies.find(a=>ctlArmy(a)&&a.siege&&a.cell===cell)}
+function supplied(a){const mine=myGuns();const c=cells[a.cell];return mine.includes(c.gun)||c.nb.some(n=>mine.includes(cells[n].gun))}
+function wallDef(t,a){const eng=a?(a.engines||0):0;return 1+.3*Math.max(0,1-eng*.12)}
+function siegeDaily(a,t){const S=a.siege;const gar=garOf(t);const full=a.troops>=gar*2;const sup=supplied(a);S.full=full;S.sup=sup;
+ if(!sup)a.morale=Math.max(.2,a.morale-.01);if(full)t.gar=Math.round(t.gar*.99);
+ S.dstrat=gar>=a.troops*.6?'출격':'농성';
+ if(S.dstrat==='출격'){const la=gar*.02*wallDef(t,a),lg=a.troops*.015;a.troops=Math.max(0,a.troops-la);t.gar=Math.max(0,Math.round(t.gar-lg));if(a.troops<150){a.siege=null;a.order=null;news(`${a.name}이(가) ${t.name} 수비군의 출격에 밀려 물러났다.`,true);return}}
+ S.left-=full?1:.5;goalXp('siege',1);if(S.left<=0||t.gar<=0)captureChoice(a,t)}
+function assault(aid){const a=G.armies.find(x=>x.id===aid);if(!a||!a.siege)return;const t=townAt(a.cell);const gar=garOf(t);const loss=Math.round(gar*1.5*wallDef(t,a));
+ showEvent('강습',`<b>${t.name}</b>의 성벽을 곧바로 오른다.<br>수비군 ${fmtN(gar)}명 · 예상 손실 약 ${fmtN(loss)}명 (지금 ${fmtN(a.troops)}명)`,[
+  {t:'성벽을 오른다',s:a.troops-loss>100?'함락할 수 있다':'병력이 모자라 실패할 수 있다',f:()=>{if(a.troops-loss>100){a.troops-=loss;t.gar=0;news(`${a.name}이(가) ${t.name}의 성벽을 넘었다! (손실 ${fmtN(loss)}명)`,true);setTimeout(()=>captureChoice(a,t),50)}else{const l=Math.round(Math.min(loss,a.troops*.6));a.troops-=l;a.morale=Math.max(.15,a.morale-.25);t.gar=Math.round(gar/2);news(`${t.name} 강습이 실패했다. 손실 ${fmtN(l)}명, 수비군이 절반으로 줄었다.`,true)}UI.refresh()}},
+  {t:'그만둔다',f:()=>{}}])}
+function capImg(t,kind){const w=440,h=170;const fire=kind!=='점령';let s=`<svg viewBox="0 0 ${w} ${h}" class="evimg"><defs><linearGradient id="evsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fire?'#6a2a1a':'#6f8fb0'}"/><stop offset="1" stop-color="${fire?'#d8823a':'#e8d7b0'}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#evsk)"/>`;
+ s+=`<path d="M0 ${h-34} Q${w*.3} ${h-50} ${w*.55} ${h-38} T${w} ${h-44} V${h} H0Z" fill="#6b7a4a"/>`;
+ // 성벽
+ s+=`<rect x="90" y="70" width="260" height="56" fill="#8a7a62" stroke="#3a2f22" stroke-width="2"/>`;for(let x=90;x<350;x+=20)s+=`<rect x="${x}" y="60" width="12" height="12" fill="#8a7a62" stroke="#3a2f22" stroke-width="1.5"/>`;
+ s+=`<path d="M195 126V96a25 25 0 0 1 50 0v30z" fill="#3a2a1a"/><path d="M170 70l50-34 50 34z" fill="#5a3a2a" stroke="#2a1a10" stroke-width="2"/><rect x="180" y="70" width="80" height="0"/>`;
+ // 깃발
+ const fc=kind==='약탈'?'#3a3a3a':'#c0392b';for(const x of [110,330,220])s+=`<line x1="${x}" y1="${x===220?36:60}" x2="${x}" y2="${x===220?6:28}" stroke="#2a1a10" stroke-width="2"/><path d="M${x} ${x===220?6:28}h22l-6 7 6 7h-22z" fill="${fc}"/>`;
+ if(fire){for(const [x,y,r] of [[130,58,18],[300,52,22],[250,40,14]])s+=`<circle cx="${x}" cy="${y-r}" r="${r}" fill="#444" opacity=".55"/><path d="M${x-8} ${y}q4-16 8-22q4 10 8 22z" fill="#f0a030"/>`}
+ // 병사들
+ for(let i=0;i<22;i++){const x=20+i*19+(i%2)*6,y=h-22-(i%3)*6;s+=`<circle cx="${x}" cy="${y-9}" r="3.4" fill="#2a1a10"/><path d="M${x-4} ${y}l4-8 4 8z" fill="${i%5===0?'#c0392b':'#4a3a2a'}"/>${i%4===0?`<line x1="${x+5}" y1="${y}" x2="${x+5}" y2="${y-20}" stroke="#3a2a1a" stroke-width="1.4"/>`:''}`}
+ return s+'</svg>'}
+function captureChoice(a,t){if(a._cap)return;a._cap=1;const pop=t.pop||5000;const g1=Math.round(pop/1000*3*(1+pk('loot'))),g2=Math.round(pop/1000*5*(1+pk('loot')));const fin=()=>{a._cap=0;a.order=null;a.siege=null;t.gar=null};
+ showEvent(`${t.name} 함락`,`${capImg(t,'점령')}<b>${a.name}</b>이(가) <b>${t.name}</b>에 들어섰다. 백성들이 문을 닫고 숨죽여 기다린다.<br>고을 인구 ${fmtN(pop)}명.`,[
+  {t:'🏯 점령한다',s:'고을을 그대로 내 영토로 삼는다 · 명성 +5, 가문 명성 +3',f:()=>{occupyGun(t.gun,a);goalXp('occupy',15);fin()}},
+  {t:'💰 약탈한 뒤 점령한다',s:`금 +${g1} · 인구 −15% · 30일 동안 약탈당함 · 명성 +1`,f:()=>{PL.gold+=g1;t.pop=Math.round(pop*.85);t.raided=Math.max(t.raided||0,30);occupyGun(t.gun,a);PL.prestige-=4;goalXp('occupy',10);goalXp('plot',5);fin()}},
+  {t:'🔥 약탈만 한다',s:`금 +${g2} · 인구 −25% · 60일 동안 약탈당함 · 명성 −3 · 고을은 차지하지 않는다`,f:()=>{PL.gold+=g2;t.pop=Math.round(pop*.75);t.raided=Math.max(t.raided||0,60);PL.prestige=Math.max(0,PL.prestige-3);news(`${a.name}이(가) ${t.name}을(를) 약탈했다. 금 +${g2}`,true);goalXp('plot',8);fin()}}])}
+// 공성 그림: 성벽을 사이에 둔 두 군세, 강·도로 반영
+function siegeSVG(t,a){const c=cells[t.cell];const W=400,H=230;const riv=!!(c.riv||c.terr==='bank'||t.port||c.nb.some(n=>isWater(cells[n])&&cells[n].terr!=='sea'));const road=c.nb.some(n=>onRoad(c.id,n));const gar=garOf(t);const S=a.siege||{};
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="sketch siegev"><rect width="${W}" height="${H}" fill="#b7c48f"/><path d="M0 0H${W}V70H0Z" fill="#a6b47e"/>`;
+ if(riv)s+=`<path d="M${W} 40C300 70 330 120 250 150S90 170 0 205V${H}H${W}Z" fill="none"/><path d="M${W} 28C310 60 340 118 255 148S80 168 0 196" stroke="#5f8fb8" stroke-width="20" fill="none" opacity=".85"/><path d="M${W} 28C310 60 340 118 255 148S80 168 0 196" stroke="#9cc0dd" stroke-width="4" fill="none" stroke-dasharray="10 12"/>`;
+ if(road)s+=`<path d="M200 ${H}C196 190 206 150 200 98" stroke="#c6a77c" stroke-width="12" fill="none"/><path d="M200 ${H}C196 190 206 150 200 98" stroke="#d8bd92" stroke-width="5" fill="none"/>`;
+ // 성 안
+ for(let i=0;i<9;i++){const x=40+i*38,y=24+(i%2)*14;s+=`<path d="M${x} ${y+16}h26v-10l-13-8-13 8z" fill="#c9b58e" stroke="#5a4630" stroke-width="1"/><path d="M${x-3} ${y+6}l16-10 16 10z" fill="#6a5040"/>`}
+ // 성벽
+ s+=`<rect x="14" y="70" width="${W-28}" height="30" fill="#8f816a" stroke="#3a2f22" stroke-width="2"/>`;for(let x=14;x<W-20;x+=16)s+=`<rect x="${x}" y="62" width="10" height="9" fill="#8f816a" stroke="#3a2f22" stroke-width="1.2"/>`;
+ s+=`<path d="M186 100V84a14 14 0 0 1 28 0v16z" fill="#3a2a1a"/><path d="M176 70l24-16 24 16z" fill="#6a3a2a" stroke="#2a1a10" stroke-width="1.5"/>`;
+ // 수비군 (성벽 위)
+ const dn=Math.min(26,Math.max(3,Math.round(gar/80)));for(let i=0;i<dn;i++){const x=24+i*(W-48)/dn;s+=`<circle cx="${x}" cy="58" r="3.2" fill="#2a2a5a"/><path d="M${x-3} 66l3-6 3 6z" fill="#3a4a8a"/>`}
+ s+=`<text x="${W-20}" y="52" text-anchor="end" font-size="12" font-weight="700" fill="#2a2a5a">수비군 ${fmtN(gar)}</text>`;
+ // 공격군 (병종별 덩어리)
+ const comp=a.comp||COMP.reg;const kinds=Object.entries(comp).filter(([k,v])=>v>.03&&!['보급','군악대'].includes(k));const col={창:'#8a3a2a',검:'#a0522d',활:'#5a7a2a',기병:'#7a4a8a'};let bx=34;
+ for(const [k,v] of kinds){const n=Math.max(3,Math.round(v*22));const bw=Math.min(120,n*7);for(let i=0;i<n;i++){const x=bx+(i%Math.ceil(bw/7))*7,y=150+Math.floor(i/Math.ceil(bw/7))*9;s+=k==='기병'?`<path d="M${x-3} ${y+4}h7l-1-4h-5z" fill="${col[k]}"/><circle cx="${x}" cy="${y-2}" r="2.4" fill="#2a1a10"/>`:`<circle cx="${x}" cy="${y-3}" r="2.6" fill="#2a1a10"/><path d="M${x-3} ${y+4}l3-6 3 6z" fill="${col[k]||'#6a3a2a'}"/>`}
+  s+=`<text x="${bx}" y="${H-24}" font-size="11" fill="#3a2a1a" font-weight="700">${k}</text>`;bx+=bw+18}
+ for(let i=0;i<Math.min(6,a.engines||0);i++){const x=60+i*52,y=126;s+=`<path d="M${x-10} ${y+8}h20M${x-8} ${y+8}l8-14 8 14M${x} ${y-6}l12-10" stroke="#5a3a1a" stroke-width="2.4" fill="none"/><circle cx="${x+13}" cy="${y-17}" r="3" fill="#6a6a6a"/>`}
+ s+=`<line x1="${W-46}" y1="${H-18}" x2="${W-46}" y2="${H-58}" stroke="#2a1a10" stroke-width="2"/><path d="M${W-46} ${H-58}h26l-6 7 6 7h-26z" fill="#c0392b"/><text x="${W-20}" y="${H-6}" text-anchor="end" font-size="12" font-weight="700" fill="#7a1a10">${esc(a.name)} ${fmtN(a.troops)}</text>`;
+ if(S.full)s+=`<path d="M8 118Q${W/2} 108 ${W-8} 118" stroke="#7a1a10" stroke-width="2" stroke-dasharray="6 5" fill="none"/>`;
+ return s+'</svg>'}
+function siegeHtml(t,a){const S=a.siege;const gar=garOf(t);const eng=a.engines||0;
+ return siegeSVG(t,a)+`<div class="row"><span>방어 병력</span><b>${fmtN(gar)}명 (수비군)</b></div><div class="row"><span>방어 전략</span><b>${S.dstrat||'농성'}${S.dstrat==='출격'?' · 매일 성 밖으로 나와 싸운다':' · 성에 틀어박혔다'}</b></div>
+ <div class="row"><span>공격 병력</span><b>${esc(a.name)} ${fmtN(a.troops)}명 · 사기 ${Math.round(a.morale*100)}%</b></div><div class="row"><span>공성 병기</span><b>${eng?'투석기 '+eng+'대':'없음'}${eng?` · 수비 보너스 −${Math.min(100,eng*12)}%`:''}</b></div>
+ <div class="row"><span>공성 전략</span><b>포위 (시간을 들여 함락)</b></div><div class="row"><span>포위 여부</span><b style="color:${S.full?'#3f7a3a':'#9e2f25'}">${S.full?'완전 포위 · 수비군이 굶주린다':'포위 불완전 · 진행 절반 속도 (병력이 수비군의 2배 필요)'}</b></div>
+ <div class="row"><span>보급 여부</span><b style="color:${S.sup?'#3f7a3a':'#9e2f25'}">${S.sup?'보급됨':'보급 끊김 · 매일 사기 −1%'}</b></div><div class="row"><span>남은 일수</span><b>약 ${Math.ceil(S.left/(S.full?1:.5))}일</b></div>
+ ${ctlArmy(a)?`<button class="btn full" style="margin-top:8px" onclick="assault(${a.id})"><span>⚔ 강습 — 곧바로 성벽을 오른다</span><span class="mut">손실 약 ${fmtN(Math.round(gar*1.5*wallDef(t,a)))}명</span></button>`:''}`}
+function fieldBattleHtml(cell){const L=armyAt(cell).filter(a=>a.battle&&a.rout<=0);if(!L.length)return'';const yt=L.filter(a=>a.fac==='yt'),han=L.filter(a=>a.fac!=='yt');if(!yt.length||!han.length)return'';
+ const side=(arr,col,ttl)=>{const tot=arr.reduce((s,a)=>s+a.troops,0);const comp={};for(const a of arr)for(const [k,v] of Object.entries(a.comp||{}))comp[k]=(comp[k]||0)+v*a.troops;
+  return`<div class="bside" style="border-color:${col}"><b style="color:${col}">${ttl}</b><div class="mut">${fmtN(tot)}명</div>${arr.map(a=>`<div style="font-size:12px;margin-top:3px">${esc(a.name)}<br><span class="mut">${fmtN(a.troops)}명 · 사기 ${Math.round(a.morale*100)}%</span><div class="gbar"><i style="width:${Math.round(a.morale*100)}%;background:${col}"></i></div></div>`).join('')}<div style="margin-top:6px">${Object.entries(comp).filter(([k,v])=>v/tot>.01).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<div class="row" style="font-size:12px;padding:1px 0"><span>${k}</span><b>${Math.round(v/tot*100)}%</b></div>`).join('')}</div></div>`};
+ const pw=a=>a.reduce((s,x)=>s+armyPower(x),0);const r=pw(han)/Math.max(1,pw(yt)+pw(han));
+ return`<div class="sec">⚔ 전투</div><div class="gbar" style="height:8px;margin-bottom:6px"><i style="width:${Math.round(r*100)}%;background:#b8402f"></i></div><div class="bwrap">${side(han,'#b8402f','관군·아군')}${side(yt,'#a08a1e','황건적')}</div>`}
+
+// ================= 튜토리얼 =================
+const TUTS=[
+ {id:1,n:'게임의 기본 구조',s:'yellow',c:'liubei',learn:'인물, 이동, 명령, 전투, 능력치, 특성',ready:true},
+ {id:2,n:'관직과 임무',s:'yellow',c:'caocao',learn:'임면, 논공행상, 지역 개발, 건물 건설'},
+ {id:3,n:'외교와 연맹',sn:'반동탁연합',c2:'원소',learn:'외교 행동(동맹·전쟁·불가침·모욕), 합동 전투, 연맹'},
+ {id:4,n:'전쟁과 전투',sn:'반동탁연합',c2:'여포',learn:'군세, 병종, 공성, 단기접전, 협상'},
+ {id:5,n:'계략과 계책',sn:'적벽대전',c2:'주유',learn:'음모, 암살, 이간질, 36계, 회유'},
+ {id:6,n:'삼국통일',s:'three',c2:'제갈량',learn:'목표, 군단, 전술, 자동화'}];
+const TSTEPS={1:[
+ {t:'내 인물 보기',d:'왼쪽 아래 초상화를 누르거나 오른쪽 책의 ‘인물’ 탭을 연다.',r:{p:2},ok:()=>G.tut.f.me},
+ {t:'능력치 알아보기',d:'인물 화면에서 능력치 하나를 누르면 아래에 설명이 나온다.',r:{g:10},ok:()=>G.tut.f.stat},
+ {t:'특성 알아보기',d:'특성 아이콘에 마우스를 올리고(휴대폰은 누르고) 옆의 ⓘ를 눌러 백과사전을 본다.',r:{p:2},ok:()=>G.tut.f.enc},
+ {t:'이동하기',d:'지도에서 평원이 아닌 다른 고을을 눌러 ‘이동’한다. 시간이 흘러야 움직이니 ▶를 누른다.',r:{g:10},ok:()=>{const t=townAt(PL.loc);return t&&PL.loc!==G.tut.start}},
+ {t:'의용군에 지원하기',d:'평원으로 돌아와 고을에 들어가 관청을 누르고 ‘황건적 토벌 지원’을 고른다.',r:{p:3},ok:()=>!!plArmy()},
+ {t:'명령 내리기',d:'지도의 내 군세 깃발을 누른 뒤 황건적 군세(노란 깃발)를 누르면 공격 명령이 내려진다. 군세 탭에서 황건적 위치를 볼 수 있다.',r:{g:20},ok:()=>PL.pursue&&PL.pursue.mode==='attack'||G.tut.f.atk},
+ {t:'전투에서 이기기',d:'황건적과 맞붙으면 전투가 시작된다. 사기가 먼저 무너지는 쪽이 진다. 장소 탭에서 전투 상황을 볼 수 있다.',r:{p:5,h:3},ok:()=>PL.wins>G.tut.wins0}]};
+function tutFlag(k){if(G.tut&&G.tut.f&&!G.tut.f[k]){G.tut.f[k]=1;setTimeout(tutCheck,0)}}
+function tutCheck(){const T=G.tut;if(!T||T.done)return;const S=TSTEPS[T.id];const st=S[T.step];if(!st)return;let ok=false;try{ok=!!st.ok()}catch(e){}
+ if(ok){const r=st.r;if(r.g)PL.gold+=r.g;if(r.p)PL.prestige+=r.p;if(r.h)PL.house=(PL.house||0)+r.h;sfx('level');toastMsg(`✔ ${st.t} — ${rwTxt(r)}`);T.step++;
+  if(T.step>=S.length){T.done=true;G.play=false;setTimeout(()=>showEvent(`튜토리얼 ${T.id} 완료`,`<b>${TUTS[T.id-1].n}</b>를 모두 마쳤다.<br>이 인물로 계속하면 이제부터는 정해진 목표 없이 자유롭게 진행한다. 오른쪽 위 🪧에서 나만의 목표를 정할 수 있다.`,[{t:'이 인물로 계속한다',s:'튜토리얼 안내를 닫고 자유롭게 진행',f:()=>{G.tut=null;tutDraw()}},{t:'그만한다',s:'처음 메뉴로 돌아간다',f:()=>location.reload()}]),200)}
+  tutDraw();updTop();if(!T.done)setTimeout(tutCheck,600)}}
+function rwTxt(r){return[r.g?'금 +'+r.g:'',r.p?'명성 +'+r.p:'',r.h?'가문 명성 +'+r.h:''].filter(Boolean).join(', ')}
+function tutDraw(){let el=$('#tutBox');const T=G.tut;if(!T||T.done){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='tutBox';$('#top').appendChild(el)}
+ const S=TSTEPS[T.id];const st=S[T.step];el.innerHTML=`<div class="tt"><b>튜토리얼 ${T.id} · ${TUTS[T.id-1].n}</b><span>${T.step+1}/${S.length}</span></div><div class="tdots">${S.map((x,i)=>`<i class="${i<T.step?'d':i===T.step?'c':''}"></i>`).join('')}</div><div class="tg">🎯 ${st.t}</div><div class="td">${st.d}</div><div class="tr">보상: ${rwTxt(st.r)}</div>`}
+
 // ================= 시작 =================
 let selC='liubei',selS='yellow';
-function renderStart(){const S=SCENS[selS];
+function renderStart(){if($('#swTut').classList.contains('on')){renderTut();return}if(!SCENS[selS])selS='yellow';const S=SCENS[selS];
  $('#scRow').innerHTML=Object.values(SCENS).map(x=>`<div class="card sc ${x.id===selS?'sel':''}" data-s="${x.id}"><b>${x.n}</b><span class="yr">${x.y}년 ${x.m}월</span></div>`).join('');
  $('#scDesc').textContent=S.d;
  $('#chRow').innerHTML=`<div class="card ch off" data-tip="지도에서 아무 인물이나 고른다 (준비 중)"><span style="font-size:24px;line-height:44px">🗺</span><b>지도에서<br>선택</b></div>`+Object.keys(S.ch).map(k=>`<div class="card ch ${k===selC?'sel':''}" data-c="${k}">${face(C[k],44)}<b>${C[k].name}</b><span class="chip">${S.ch[k].chip}</span></div>`).join('');
  $('#chDesc').textContent=S.ch[selC]?S.ch[selC].d:'';
  const th=$('#tgHist');th.classList.toggle('dis',!S.hist);th.dataset.tip=S.hist?'도원결의, 장각 병사, 영천 전투 등\n게임 중 변경 불가':'이 시나리오에는 아직 역사적 이벤트가 없다';if(!S.hist)$('#swHist').classList.remove('on')}
-$('#scRow').onclick=e=>{const c=e.target.closest('[data-s]');if(!c)return;selS=c.dataset.s;if(SCENS[selS].hist)$('#swHist').classList.add('on');renderStart()};
+let selT=1;
+function renderTut(){$('#scRow').innerHTML=TUTS.map(T=>`<div class="card sc tut ${T.id===selT?'sel':''} ${T.ready?'':'off'}" data-t="${T.id}" ${T.ready?'':'data-tip="준비 중"'}><b>${T.id}. ${T.n}</b><span class="yr">${T.s?SCENS[T.s].n:T.sn} · ${T.c?C[T.c].name:T.c2}</span></div>`).join('');const T=TUTS[selT-1];
+ $('#scDesc').innerHTML=`배우는 것: ${T.learn}`;$('#chRow').innerHTML=`<div class="card ch sel">${face(C[T.c],44)}<b>${C[T.c].name}</b></div>`;$('#chDesc').textContent='튜토리얼은 정해진 목표를 하나씩 이루며 진행한다. 다 마치면 계속할지 그만할지 고른다.';$('#tgHist').classList.add('dis')}
+$('#scRow').onclick=e=>{const tc=e.target.closest('[data-t]');if(tc){const T=TUTS[+tc.dataset.t-1];if(T.ready){selT=T.id;renderStart()}return}const c=e.target.closest('[data-s]');if(!c)return;selS=c.dataset.s;if(SCENS[selS].hist)$('#swHist').classList.add('on');renderStart()};
 $('#chRow').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;selC=c.dataset.c;renderStart()};
 $('#bOpt').onclick=()=>{const b=$('#optBox');const o=b.style.display==='none';b.style.display=o?'block':'none';$('#optArr').textContent=o?'▴':'▾'};
 $('#swHist').onclick=e=>{if(SCENS[selS].hist)e.currentTarget.classList.toggle('on')};
 $('#swLight').onclick=e=>e.currentTarget.classList.toggle('on');
 $('#swDbg').onclick=e=>e.currentTarget.classList.toggle('on');
 $('#sHov').oninput=e=>{$('#sHovVal').textContent=(e.target.value/1000)+'초'};
-$('#swTut').onclick=e=>e.currentTarget.classList.toggle('on');
-$('#bStart').onclick=()=>{G.light=$('#swLight').classList.contains('on');G.tutorial=$('#swTut').classList.contains('on');G.debug=$('#swDbg').classList.contains('on');G.hoverMs=+$('#sHov').value;startGame(selC,$('#swHist').classList.contains('on'),selS)};
+$('#swTut').onclick=e=>{e.currentTarget.classList.toggle('on');renderStart()};
+$('#bStart').onclick=()=>{G.light=$('#swLight').classList.contains('on');G.tutorial=$('#swTut').classList.contains('on');G.debug=$('#swDbg').classList.contains('on');G.hoverMs=+$('#sHov').value;
+ if(G.tutorial){const T=TUTS[selT-1];G.tut={id:T.id,step:0,f:{}};startGame(T.c,true,T.s);G.tut.start=PL.loc;G.tut.wins0=PL.wins;tutDraw();return}
+ startGame(selC,$('#swHist').classList.contains('on'),selS)};
 function startGame(cid,hist,sid){G.levies=[];G.engines=[];sid=sid||'yellow';
  G.hist=hist;applyScenario(sid,cid);modeBtns();updDbg();ME=C[cid];PL={id:cid,gold:cid==='caocao'?300:60,prestige:cid==='caocao'?30:10,items:[],decor:[],servants:[],mansion:null,travel:null,busy:null,army:null,companions:[],flags:{},xp:{},hasHorse:cid==='caocao',ride:true,wins:0,loc:ME.loc,concs:[],house:cid==='caocao'?20:5,horse:cid==='caocao'?newHorse('조황비전'):null,sprint:false,forced:false};
  PL.onStep=n=>{PL.loc=n;const pa=plArmy();if(pa){pa.cell=n;if(G.armies.some(a=>a.cell===n&&a.fac==='yt'&&a.rout<=0))PL.stopNow=true}onPlStep(n)};
@@ -2210,6 +2478,7 @@ const I={
 '🏕':`<path d="M3 27L16 5l13 22z" fill="#c9a060"/><path d="M16 5v22" stroke-width="1"/><path d="M12 27l4-8 4 8z" fill="#5a3a1a"/><path d="M16 5l-2-3M16 5l2-3" stroke-width="1.6"/>`,
 '⛺':`<path d="M3 27L16 6l13 21z" fill="#b5653a"/><path d="M8 27l8-14 8 14" fill="#d9a66a"/><path d="M13 27l3-6 3 6z" fill="#3a2010"/><path d="M16 6V2" stroke-width="1.8"/><path d="M16 2h5l-2 2 2 2h-5" fill="${red}" stroke-width="1"/>`,
 '🏮':`<path d="M16 2v3" stroke-width="1.8"/><rect x="11" y="5" width="10" height="3" fill="${dark}"/><ellipse cx="16" cy="16" rx="9" ry="9" fill="#e0402e"/><path d="M12 9c-2 4-2 10 0 14M20 9c2 4 2 10 0 14M16 8v16" fill="none" stroke="${red2}"/><rect x="11" y="24" width="10" height="3" fill="${dark}"/><path d="M16 27v4" stroke="${gold}" stroke-width="2"/>`,
+'🪧':`<path d="M15 6h3v22h-3z" fill="${wood}"/><path d="M6 7h16l4 4-4 4H6z" fill="${gold}"/><path d="M27 15H11l-4 4 4 4h16z" fill="${red}"/><path d="M10 11h9M14 19h9" stroke="#fff" stroke-width="1.2"/><path d="M11 28h11" stroke-width="2"/>`,
 '📖':`<path d="M16 8c-4-3-9-3-13-2v19c4-1 9-1 13 2 4-3 9-3 13-2V6c-4-1-9-1-13 2z" fill="${paper}"/><path d="M16 8v19" /><path d="M6 11h7M6 15h7M6 19h7M19 11h7M19 15h7M19 19h7" stroke="#8a7a5a" stroke-width="1"/>`,
 '📚':`<rect x="4" y="21" width="24" height="6" fill="${blue}"/><rect x="6" y="15" width="21" height="6" fill="${red}"/><rect x="5" y="9" width="20" height="6" fill="${green}"/><path d="M8 24h17M9 18h15M8 12h14" stroke="#f1e4c4" stroke-width="1"/>`,
 '📜':`<path d="M7 5h18v20c0 2-2 3-4 3H6" fill="${paper}"/><rect x="4" y="3" width="6" height="5" rx="2.5" fill="#d6c294"/><rect x="4" y="24" width="6" height="5" rx="2.5" fill="#d6c294"/><path d="M12 10h10M12 14h10M12 18h8" stroke="#6a5a3a" stroke-width="1.2"/>`,
