@@ -220,6 +220,8 @@ const MW=(LON1-LON0)*KX,MH=(LAT1-LAT0)*KY,KM=1.11;
 const gx=l=>(l-LON0)*KX,gy=l=>(LAT1-l)*KY;
 const P=a=>a.map(p=>[gx(p[0]),gy(p[1])]);
 const HAN_D=170;
+// 군이 넓고 고을이 드문 변방 군은 더 멀리까지 다스린다
+const GUN_REACH={zangke:300,yizhou:280,yongchang:260,yuexi:260,qianwei:230,wuling:230,yulin:260,cangwu:230,jiaozhi:240,jiuzhen:240,rinan:240,hepu:240};
 const PROVS={
  sili:{n:'사예',adm:'사예교위',col:'#c0504d'},bing:{n:'병주',adm:'병주자사',col:'#8e6c3a'},ji:{n:'기주',adm:'기주자사',col:'#4f81bd'},you:{n:'유주',adm:'유주자사',col:'#5b9b8a'},qing:{n:'청주',adm:'청주자사',col:'#9bbb59'},
  yan:{n:'연주',adm:'연주자사',col:'#d39b3a'},yu:{n:'예주',adm:'예주자사',col:'#8064a2'},xu:{n:'서주',adm:'서주자사',col:'#c27ba0'},jing:{n:'형주',adm:'형주자사',col:'#4bacc6'},yang:{n:'양주',adm:'양주자사',col:'#77a35b'},
@@ -431,7 +433,7 @@ function genWorld(){
  for(const [x,y] of BLOCK_PEAK)mkPeak(cells[cellAt(x,y)]);
  // 군 배정
  const AN=[];for(const id in GUN)for(const a of GUN[id].anchors)AN.push([a[0],a[1],id]);
- for(const c of cells){if(c.terr==='sea')continue;let b=null,bd=1e18;for(const a of AN){const d=(a[0]-c.x)**2+(a[1]-c.y)**2;if(d<bd){bd=d;b=a[2]}}if(c.fx&&c.fx.gun)b=c.fx.gun;else if(bd>HAN_D*HAN_D||c.frontier){c.frontier=true;continue}c.gun=b;GUN[c.gun].cells.push(c.id)}
+ for(const c of cells){if(c.terr==='sea')continue;let b=null,bd=1e18;for(const a of AN){const d=(a[0]-c.x)**2+(a[1]-c.y)**2;if(d<bd){bd=d;b=a[2]}}if(c.fx&&c.fx.gun)b=c.fx.gun;else if(bd>(GUN_REACH[b]||HAN_D)**2||c.frontier){c.frontier=true;continue}c.gun=b;GUN[c.gun].cells.push(c.id)}
  for(const t of towns)if(!t.gun)t.gun=cells[t.cell].gun;
  for(const c of cells){if(!c.gun)continue;for(const n of c.nb){const g2=cells[n].gun;if(g2&&g2!==c.gun)GUN[c.gun].adj.add(g2)}}
  // 무명 마을
