@@ -640,11 +640,11 @@ const SERV={집사:{n:'집사',e:{관리:1},w:8,d:'관리 +1'},호위:{n:'호위
 // ================= 이동·경로 =================
 function isWater(c){return !!TER[c.terr].water}
 function isPort(c){return c.town!=null&&!!towns[c.town].port}
-function passable(c){return !c.frontier&&!isWater(c)&&isFinite(TER[c.terr].cost)}
+function passable(c){return !isWater(c)&&isFinite(TER[c.terr].cost)}
 const FLAT=new Set(['plain','grass','scrub','waste','bank','coast','village','town','city','pass']);
 function terrCost(c,mode){let k=TER[c.terr].cost;if(!isFinite(k))return k;if(mode==='horse'&&!FLAT.has(c.terr)&&c.town==null)k*=4;if(mode==='sprint'&&!FLAT.has(c.terr)&&c.town==null)k*=6;return k}
 // 반환값: 이동 일수(하루 = 낮 12시간 이동 기준)
-function stepDays(a,b,mode){const A=cells[a],B=cells[b];if(A.frontier||B.frontier)return Infinity;const d=Math.hypot(A.x-B.x,A.y-B.y)*KM;const wa=isWater(A),wb=isWater(B);
+function stepDays(a,b,mode){const A=cells[a],B=cells[b];const d=Math.hypot(A.x-B.x,A.y-B.y)*KM;const wa=isWater(A),wb=isWater(B);
  if(wa&&wb)return ferryDays(A,B)*d/24;
  if(wb){if(!isPort(A))return Infinity;return .5+d/2/BOAT[mode]+d/2/SPEED[mode]*terrCost(A,mode)}
  if(wa){if(!isPort(B))return Infinity;return .5+d/2/BOAT[mode]+d/2/SPEED[mode]*terrCost(B,mode)}
@@ -1131,7 +1131,7 @@ function draw(){
   if(t>0){ctx.strokeStyle=`rgba(40,30,20,${.1+.22*t})`;ctx.lineWidth=.6;ctx.stroke()}
   if(UI.sel===c.id||(PL&&PL.travel&&PL.travel.path[PL.travel.path.length-1]===c.id)){ctx.strokeStyle='#fff6c8';ctx.lineWidth=2.2;ctx.stroke()}
   lastVis.push([c.id,pts]);
-  if(z>=1.7&&!c.frontier)drawIcon(c,t);
+  if(z>=1.7&&!c.fog)drawIcon(c,t);
  }
  if(z<1.35){const a=Math.min(.42,(1.35-z)*.7);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(226,204,156,${a})`;ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='source-over';const g=ctx.createRadialGradient(cv.width/2,cv.height/2,Math.min(cv.width,cv.height)*.35,cv.width/2,cv.height/2,Math.max(cv.width,cv.height)*.75);g.addColorStop(0,'rgba(60,40,15,0)');g.addColorStop(1,`rgba(60,40,15,${a*.9})`);ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
  for(const [ct,h] of deferWalls)drawWallPoly(cityWall(ct),h,.14);
@@ -1232,7 +1232,7 @@ function drawLabels(vis){const z=cam.z;
   for(const l of LAKES){if(fogAt(l.x,l.y))continue;const q=proj(l.x,l.y,0);label(l.n,q[0],q[1],11,'#1f4f80')}for(const p of PASSES){if(fogAt(gx(p[1]),gy(p[2])))continue;const q=proj(gx(p[1]),gy(p[2]),.3);label(p[0],q[0],q[1]-14,11,'#5a1a12',true)}}
  if(z>=.6)for(const T of TRIBES){if(T.cell==null)continue;const c=cells[T.cell];const q=proj(c.x,c.y,c.h);label('⛺ '+T.n,q[0],q[1]-(z>2?12:0),z>=1.6?13:11,'#5a2a10',true)}
  if(z<1.6)for(const s of SEAS){const v=s.p[Math.floor(s.p.length/2)];const q=proj(v[0]+40,v[1],0);label(s.n,q[0],q[1],13,'#cfe0f0')}
- if(z>=4.6){for(const c of vis){if(c.town!=null||c.terr==='pass'||c.frontier)continue;const q=proj(c.x,c.y,c.h);ctx.font='10px sans-serif';ctx.fillStyle='rgba(30,20,10,.75)';ctx.textAlign='center';if(isWater(c))continue;ctx.fillText(['river','mount','peak'].includes(c.terr)?c.name:TER[c.terr].n,q[0],q[1]+10)}}
+ if(z>=4.6){for(const c of vis){if(c.town!=null||c.terr==='pass'||c.fog)continue;const q=proj(c.x,c.y,c.h);ctx.font='10px sans-serif';ctx.fillStyle='rgba(30,20,10,.75)';ctx.textAlign='center';if(isWater(c))continue;ctx.fillText(['river','mount','peak'].includes(c.terr)?c.name:TER[c.terr].n,q[0],q[1]+10)}}
 }
 function drawTokens(){tokHits=[];const z=cam.z;const sc=clamp(z*.55,.7,1.6);
  for(const a of G.armies){if(a.fac==='pl')continue;const p=entPos(a.cell,a.travel);const q=proj(p[0],p[1],Math.max(0,p[2]));drawBanner(q[0],q[1],a.fac==='yt'?'#d9a51e':'#b23a2e',a.fac==='yt'?'黃':'漢',scouted(a)?fmtN(a.troops):'≈'+fmtN(a.troops*a.estF),sc,a.battle);tokHits.push({x:q[0],y:q[1]-14*sc,r:16*sc,a})}
@@ -1242,8 +1242,8 @@ function drawTokens(){tokHits=[];const z=cam.z;const sc=clamp(z*.55,.7,1.6);
 }
 function drawBanner(x,y,col,ch,txt,s,fight){ctx.strokeStyle='#2a1a10';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-26*s);ctx.stroke();ctx.fillStyle=col;ctx.fillRect(x,y-26*s,15*s,12*s);ctx.strokeRect(x,y-26*s,15*s,12*s);ctx.fillStyle='#fff';ctx.font=`700 ${9*s}px "Noto Serif KR",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,x+7.5*s,y-20*s);
  ctx.font=`700 ${9.5*s}px sans-serif`;const w=ctx.measureText(txt).width+6;ctx.fillStyle='rgba(30,20,10,.8)';ctx.fillRect(x-w/2,y+1,w,12*s);ctx.fillStyle='#fff';ctx.fillText(txt,x,y+1+6*s);if(fight){ctx.font=`${12*s}px sans-serif`;ctx.fillText('⚔️',x-10*s,y-20*s)}}
-function pickCell(sx,sy){for(let k=lastVis.length-1;k>=0;k--){const [id,pts]=lastVis[k];if(inPoly(sx,sy,pts))return cells[id].frontier?null:id}return null}
-function fogAt(x,y){const c=cells[cellAt(x,y)];return !!(c&&c.frontier)}
+function pickCell(sx,sy){for(let k=lastVis.length-1;k>=0;k--){const [id,pts]=lastVis[k];if(inPoly(sx,sy,pts))return id}return null}
+function fogAt(x,y){const c=cells[cellAt(x,y)];return !!(c&&c.fog)}
 function pickToken(x,y){for(const h of tokHits)if(Math.hypot(h.x-x,h.y-y)<h.r)return h;return null}
 
 // ================= 입력 =================
@@ -1731,8 +1731,10 @@ function startGame(cid,hist,sid){sid=sid||'yellow';
 }
 
 // ===== 미구현 타일을 덮는 구름 =====
+(function(){const q=[];for(const c of cells)if(c.frontier&&(c.tags.includes(-1)||(c.island&&ISLANDS.some(I=>I.out&&I.n===c.island)))){c.fog=true;q.push(c)}
+ while(q.length){const c=q.pop();for(const n of c.nb){const o=cells[n];if(o.frontier&&!o.fog){o.fog=true;q.push(o)}}}})();
 const FOG=(function(){const K=.34,W=Math.ceil(MW*K),H=Math.ceil(MH*K);const m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d');g.setTransform(K,0,0,K,0,0);g.fillStyle='#fff';g.strokeStyle='#fff';g.lineWidth=2;
- for(const c of cells){if(!c.frontier)continue;const P=c.poly;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.fill();g.stroke()}
+ for(const c of cells){if(!c.fog)continue;const P=c.poly;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.fill();g.stroke()}
  const b=document.createElement('canvas');b.width=W;b.height=H;const bg=b.getContext('2d');bg.filter='blur(5px)';bg.drawImage(m,0,0);bg.filter='none';
  const src=bg.getImageData(0,0,W,H).data;const out=bg.createImageData(W,H);const d=out.data;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;const a=src[i+3]/255;if(a<.02)continue;const wx=x/K,wy=y/K;
