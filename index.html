@@ -557,17 +557,17 @@ function buildRoads(){const ek=(a,b)=>a<b?a+'|'+b:b+'|'+a;
   ROAD_LINES.push({p:P,w:ch.w,ends})}
  ROAD_LINES.sort((a,b)=>a.w-b.w)}
 function onRoad(a,b){return ROAD.has(a<b?a+'|'+b:b+'|'+a)}
-function drawRoads(){const z=cam.z;if(z<1.1)return;const zs=clamp(z*.85,.45,3.2);
+function drawRoads(){const z=cam.z;if(z<1.1)return;const zs=clamp(z*.85,.45,3.2);ctx.save();ctx.globalAlpha=clamp((z-1.1)/.5,0,1)*.72;
  for(const pass of [0,1])for(const r of ROAD_LINES){if(r.w<1.5&&z<1.5)continue;
   const P=r.p.map(v=>proj(v[0],v[1],v[2]+.003));let any=false;for(const q of P)if(q[0]>-50&&q[0]<VW+50&&q[1]>-50&&q[1]<VH+50){any=true;break}if(!any)continue;
   const w=(r.w>=3?4.2:r.w>=2.5?3.4:r.w>=2.2?2.8:r.w>=2?1.9:1.2)*zs;
   ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)ctx.lineTo(P[i][0],P[i][1]);
-  if(pass===0){ctx.strokeStyle='rgba(110,80,45,.45)';ctx.lineWidth=w+1.6*Math.min(zs,1.6)}else{ctx.strokeStyle=r.w>=2.5?'#cfae7c':'#d6ba8c';ctx.lineWidth=w}
+  if(pass===0){ctx.strokeStyle='rgba(120,92,55,.22)';ctx.lineWidth=w+1.2*Math.min(zs,1.6)}else{ctx.strokeStyle=r.w>=2.5?'#bf9d6c':'#c6a77c';ctx.lineWidth=w}
   if(r.w<1.5&&pass===1)ctx.setLineDash([w*3,w*1.4]);else ctx.setLineDash([]);ctx.stroke();
   // 고을 쪽 끝: 고을 가운데까지 이어지며 흐려진다
   ctx.setLineDash([]);for(const e of r.ends||[]){const a=proj(e[0],e[1],e[2]+.003),b=proj(e[3],e[4],e[5]+.003);const gr=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
-   const col=pass===0?'110,80,45':(r.w>=2.5?'207,174,124':'214,186,140'),al=pass===0?.45:1;gr.addColorStop(0,`rgba(${col},${al})`);gr.addColorStop(1,`rgba(${col},0)`);ctx.strokeStyle=gr;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
- ctx.setLineDash([])}
+   const col=pass===0?'120,92,55':(r.w>=2.5?'200,168,120':'205,176,136'),al=pass===0?.22:1;gr.addColorStop(0,`rgba(${col},${al})`);gr.addColorStop(1,`rgba(${col},0)`);ctx.strokeStyle=gr;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
+ ctx.setLineDash([]);ctx.restore()}
 // 깊은 강의 흐름(상류→하류 위치값)
 for(const rv of RIVERS){if(!rv.deep)continue;const par=lineParam(rv.p);for(const c of cells)if(c.terr==='deep'&&c.name===rv.n)c.flow=par(c)}
 // 이민족 상호작용 칸: 한 영토와 맞닿은 변경 칸 하나를 일반 타일로
