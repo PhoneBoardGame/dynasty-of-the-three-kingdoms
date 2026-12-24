@@ -1007,8 +1007,13 @@ function myGuns(){const k=myKey();if(k)return Object.keys(GUN).filter(id=>ownerO
 function isLeader(){return myGuns().length>0}
 function cityBuilds(t){if(t.dist&&cities[t.base])return[...new Set(cities[t.base].parts.flatMap(p=>p.builds))];return t.builds}
 function canConscript(t){const b=cityBuilds(t);return t.tier>=1&&b.includes('병영')&&b.includes('대장간')&&myGuns().includes(t.gun)}
-function recMaxOf(t){const g=GUN[t.gun];const base=t.dist?600:t.tier>=2?2000:t.tier>=1?800:300;return Math.round(base*(.5+g.dev.mil/100))}
-function initRec(){for(const t of towns){t.recMax=recMaxOf(t);t.rec=Math.round(t.recMax*.8)}}
+// 인구: 징집은 인구의 일정 비율, 최근 징병된 고을은 인구가 더디게 는다
+const DRAFT_RATE=.1,DRAFT_DAYS=360,POP_GROW=.002,DRAFTED_GROW=.25;
+function popBase(t){return t.dist?20000:t.tier>=2?30000:t.tier>=1?12000:3000}
+function initRec(){for(const t of towns){const g=GUN[t.gun];t.pop=Math.round(popBase(t)*(.6+(g?g.dev.agri:40)/100)*(.85+(hashStr('p'+t.id)%30)/100));t.drafted=-1}}
+function draftOf(t){return Math.floor(t.pop*DRAFT_RATE)}
+function recentlyDrafted(t){return t.drafted>G.day}
+function popMonthly(){for(const t of towns){if(t.pop==null)continue;const g=GUN[t.gun];const r=POP_GROW*(.5+(g?g.dev.agri:40)/100)*(recentlyDrafted(t)?DRAFTED_GROW:1)*(t.raided>0?0:1);t.pop=Math.round(t.pop*(1+r))}}
 function daysFrom(src,mode,lim){const N=cells.length,D=new Float64Array(N).fill(Infinity);D[src]=0;const H=[[0,src]];
  while(H.length){let bi=0;for(let i=1;i<H.length;i++)if(H[i][0]<H[bi][0])bi=i;const [d,u]=H.splice(bi,1)[0];if(d>D[u])continue;if(d>lim)break;for(const v of cells[u].nb){const nd=d+stepDays(u,v,mode);if(nd<D[v]){D[v]=nd;H.push([nd,v])}}}return D}
 function walled(t){return t.tier>=2||t.seat||!!t.dist}
@@ -1118,7 +1123,7 @@ function dayTick(){INFL=null;if(G.mode==='realm')colCache=null;
  dailyHist();
 }
 function monthly(){
- for(const t of towns){if(t.recMax==null)continue;t.recMax=recMaxOf(t);t.rec=Math.min(t.recMax,t.rec+t.recMax*.03)}
+ popMonthly();
  for(const id in GUN){const g=GUN[id];const gv=C[g.gov];const adm=gv?stat(gv,'관리'):8,cmd=gv?stat(gv,'통솔'):8;
   g.dev.agri=clamp(g.dev.agri+.15+(adm-8)*.04,0,100);g.dev.comm=clamp(g.dev.comm+.12+(adm-8)*.04,0,100);g.dev.mil=clamp(g.dev.mil+.08+(cmd-8)*.03,0,100);g.levyMax=Math.round(400+g.dev.mil*60+g.cells.length*20)}
  // 관직 업무
@@ -1572,7 +1577,6 @@ function openCtx(id,x,y,target){hidePop();const c=cells[id];const here=PL.loc===
   if(pa&&pa.battle)items.push(['🏳 후퇴','인접 구역으로 물러난다',()=>plRetreat()]);
   if(pa&&!pa.battle)items.push(['🏕 주둔','군세가 이곳에 머문다 · 보급이 원활하면 사기 회복',()=>{PL.travel=null;PL.pursue=null;toastMsg('주둔한다')}]);
   if(c.terr==='scrub'||c.terr==='waste'){const peace=!(c.gun&&threatNear(c.gun));items.push(['🌱 복구 작업',peace?`금 20 · ${c.terr==='waste'?10:4}일 · 다시 초원으로`:'주변이 평화로울 때만 할 수 있다',peace&&PL.gold>=20&&!PL.busy?()=>{PL.gold-=20;busy(c.terr==='waste'?10:4,'복구 작업',()=>{setTerr(c,'grass');PL.prestige+=1;toastMsg('초원이 되살아났다')})}:null])}
-  if(t&&t.recMax!=null&&isLeader()&&myGuns().includes(t.gun))h+=`<div class="mut" style="margin:4px 0">⚑ 모병 가능 인구 ${fmtN(t.rec)} / ${fmtN(t.recMax)}${canConscript(t)?' · 징병 도시':''}</div>`;
   if(c.tribe){const T=TRIBE[c.tribe];tribeActs(T).forEach((a,i)=>items.push([a.n,a.c===true?a.d:a.c,a.c===true&&!PL.busy?()=>tribeAct(T.k,i):null]))}
  }else{
   const mode=plMode();const p=passable(c)?findPath(PL.loc,id,mode):null;
@@ -1752,6 +1756,7 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
   if(!here){const mode=plMode();const p=passable(c)?findPath(PL.loc,id,mode):null;UI.preview=p?p.path:null;
    h+=p?`<div style="display:flex;gap:6px;align-items:center"><button class="btn prim full" style="flex:1" onclick="UI.go(${id})"><span>${plArmy()?'⚑ 진군':'➜ 이동'} (${MODE_N[mode]}${p.boat?' · 배편':''})</span><b>약 ${eta(p.days)}</b></button><button class="btn ${G.nightMove?'on':''}" ${tip(G.nightMove?'야간 이동 켬':'야간 이동 끔')} onclick="G.nightMove=!G.nightMove;UI.refresh();updTop()">${G.nightMove?'🌙':'☀'}</button></div>`:`<div class="row"><span>${isWater(c)?'물 위에는 멈출 수 없다':passable(c)?'갈 수 있는 길이 없다':'통행 불가 지형'}</span></div>`}
   {const wx=weatherAt(c);h+=`<div class="row"><span>날씨</span><b>${wx.i} ${wx.n} · ${wx.wind}</b></div>`}if(G.debug)h+=`<div class="row"><span>🛠 코드</span><b>${c.code||'#### (육지, 배정 예정)'} · 칸 ${c.id}</b></div>`;
+  if(t&&t.pop!=null){h+=`<div class="row"><span>인구</span><b>${fmtN(t.pop)}명</b></div>`;if(isLeader()&&myGuns().includes(t.gun))h+=`<div class="row"><span>징병 가능 (인구의 ${DRAFT_RATE*100}%)</span><b>${fmtN(draftOf(t))}명${canConscript(t)?' · 징병 도시':''}</b></div>`;if(recentlyDrafted(t))h+=`<div class="row" ${tip(`징병한 지 1년이 지나지 않았다\n인구 성장 ×${DRAFTED_GROW}`)}><span style="color:#9e2f25">⚠ 최근 징병됨</span><b>${t.drafted-G.day}일 남음 · 인구 성장 ×${DRAFTED_GROW}</b></div>`}
   if(t){if(UI.bsel&&UI.bsel.tid!==t.id)UI.bsel=null;h+=`${TOWN_NOTE[t.name]?`<div class="mut" style="margin:6px 0">${TOWN_NOTE[t.name]}</div>`:''}<div class="sec">약도</div>`+UI.sketch(t,here);h+=here?UI.bpanel(t):`<div class="sec">${t.tier>=1||t.dist?'도시':'마을'}의 모습</div><div class="bpanel"><div class="mut" style="line-height:1.6">${UI.mood(t)}</div></div>`}else h+=UI.terrHtml(c);
   const ar=armyAt(id).filter(a=>a.fac!=='pl');if(ar.length){h+=`<div class="sec">이곳의 군세</div>`+ar.map(a=>`<button class="btn full" onclick="UI.army(G.armies.find(x=>x.id===${a.id}))"><span>${a.fac==='yt'?'🟨':'🟥'} ${a.name}</span><b>${scouted(a)?fmtN(a.troops):'≈'+fmtN(a.troops*a.estF)}</b></button>`).join('')}
   if(here){const ps=charsAt(id);h+=`<div class="sec">이곳의 인물 (${ps.length})</div>`+(ps.length?`<div class="pgrid">`+ps.map(p=>`<button class="pcard" onclick="UI.person('${p.id}')">${face(p,44)}<b>${p.name}</b><span class="mut">${p.title||'무관'}${PL.companions.includes(p.id)?' · 동행':''}</span></button>`).join('')+`</div>`:'<div class="mut">아무도 없다</div>')}
@@ -1894,13 +1899,13 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
  pact(id,i){const a=personActs(C[id])[i];if(a&&a.c===true){a.r();updTop();UI.refresh()}},
  army(a){UI.armySel=a?a.id:null;UI.armyTab()},
  conscript(tid){const t=towns[tid];if(!UI.cs||UI.cs.tid!==tid)UI.cs={tid,gen:null,deps:[],adv:null};const cs=UI.cs;const mine=myGuns();
-  const D=daysFrom(t.cell,'army',5.01);const src=towns.filter(x=>mine.includes(x.gun)&&D[x.cell]<=5&&x.rec>=1).sort((a,b)=>D[a.cell]-D[b.cell]);
-  const total=Math.round(src.reduce((s,x)=>s+x.rec,0));const Dw=daysFrom(t.cell,'walk',60);
+  const D=daysFrom(t.cell,'army',5.01);const src=towns.filter(x=>mine.includes(x.gun)&&D[x.cell]<=5&&draftOf(x)>=1).sort((a,b)=>D[a.cell]-D[b.cell]);
+  const total=src.reduce((s,x)=>s+draftOf(x),0);const Dw=daysFrom(t.cell,'walk',60);
   const cand=[ME.id,...PL.companions].filter(id=>C[id]&&C[id].alive&&age(C[id])>=16);
   const odays=id=>{const loc=id===ME.id||PL.companions.includes(id)?PL.loc:C[id].loc;return Dw[loc]};
   const sel=[cs.gen,...cs.deps,cs.adv].filter(Boolean);const tdays=src.length?Math.max(...src.map(x=>D[x.cell])):0;const od=sel.length?Math.max(...sel.map(odays)):0;const need=Math.ceil(Math.max(tdays,isFinite(od)?od:99,.5));
-  let h=`<div class="mut">${t.name} · 징병 도시 (병영·대장간)</div><div class="sec">불러 모을 고을 — 걸어서 5일 안의 내 영토</div>`;
-  h+=src.length?src.map(x=>`<div class="row"><span>${x.name}</span><span><b>${fmtN(x.rec)}</b>명 <span class="mut">· ${D[x.cell]<.1?'이곳':eta(D[x.cell])}</span></span></div>`).join(''):'<div class="mut">모을 사람이 없다</div>';
+  let h=`<div class="mut">${t.name} · 징병 도시 (병영·대장간)</div><div class="sec">불러 모을 고을 — 걸어서 5일 안의 내 영토 · 인구의 ${DRAFT_RATE*100}%</div>`;
+  h+=src.length?src.map(x=>`<div class="row"><span>${x.name} <span class="mut">인구 ${fmtN(x.pop)}${recentlyDrafted(x)?' · <span style="color:#9e2f25">최근 징병됨</span>':''}</span></span><span><b>${fmtN(draftOf(x))}</b>명 <span class="mut">· ${D[x.cell]<.1?'이곳':eta(D[x.cell])}</span></span></div>`).join(''):'<div class="mut">모을 사람이 없다</div>';
   h+=`<div class="row" style="border-bottom:2px solid var(--line)"><span><b>합계</b></span><b>${fmtN(total)}명</b></div>`;
   const role=(id,r)=>{const on=r==='gen'?cs.gen===id:r==='deps'?cs.deps.includes(id):cs.adv===id;return`<button class="btn small ${on?'on':''}" onclick="UI.csToggle('${id}','${r}')">${{gen:'장군',deps:'부장',adv:'참모'}[r]}</button>`};
   h+=`<div class="sec">지휘관 — 장군 1명(필수) · 부장 2명까지 · 참모 1명</div>`+cand.map(id=>{const c=C[id];const d=odays(id);return`<div class="row" style="align-items:center"><span class="person" style="gap:6px">${face(c,30)}<span><b>${c.name}</b><br><span class="mut">통솔 ${stat(c,'통솔')} · 기량 ${stat(c,'기량')} · 지능 ${stat(c,'지능')} · ${d<.1?'이곳':isFinite(d)?eta(d):'갈 수 없음'}</span></span></span><span>${role(id,'gen')}${role(id,'deps')}${role(id,'adv')}</span></div>`}).join('');
@@ -1910,7 +1915,7 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
  csToggle(id,r){const cs=UI.cs;if(r==='gen'){cs.gen=cs.gen===id?null:id;cs.deps=cs.deps.filter(x=>x!==id);if(cs.adv===id)cs.adv=null}
   else if(r==='deps'){if(cs.deps.includes(id))cs.deps=cs.deps.filter(x=>x!==id);else if(cs.deps.length<2){cs.deps.push(id);if(cs.gen===id)cs.gen=null;if(cs.adv===id)cs.adv=null}else toastMsg('부장은 2명까지')}
   else{cs.adv=cs.adv===id?null:id;if(cs.gen===id)cs.gen=null;cs.deps=cs.deps.filter(x=>x!==id)}UI.refresh()},
- csGo(){const cs=UI.cs;const t=towns[cs.tid];let n=0;for(const id of UI._csSrc){const x=towns[id];n+=Math.floor(x.rec);x.rec-=Math.floor(x.rec)}
+ csGo(){const cs=UI.cs;const t=towns[cs.tid];let n=0;for(const id of UI._csSrc){const x=towns[id];const d=draftOf(x);n+=d;x.pop-=d;x.drafted=G.day+DRAFT_DAYS}
   (G.levies=G.levies||[]).push({city:t.id,troops:n,ready:G.day+UI._csNeed,gen:cs.gen,deps:[...cs.deps],adv:cs.adv});
   const offs=[cs.gen,...cs.deps,cs.adv].filter(Boolean);
   if(offs.includes(ME.id)&&PL.loc!==t.cell){const p=findPath(PL.loc,t.cell,plMode());if(p)startTravel(PL,p.path,plMode())}
