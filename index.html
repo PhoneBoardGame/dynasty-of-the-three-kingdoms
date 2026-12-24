@@ -432,6 +432,10 @@ function genWorld(){
  for(const c of cells){if(c.terr!=='pass')continue;const ax=Math.cos(c.passAng),ay=Math.sin(c.passAng);
   for(const o of cells){const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d<4||d>PASS_WALL)continue;if(Math.abs(dx*ax+dy*ay)<11)mkPeak(o)}}
  for(const [x,y] of BLOCK_PEAK)mkPeak(cells[cellAt(x,y)]);
+ // 관문 앞뒤: 통행 방향으로 험산을 뚫어 길을 낸다
+ for(const c of cells){if(c.terr!=='pass')continue;for(const sg of [1,-1]){const ax=Math.cos(c.passAng)*sg,ay=Math.sin(c.passAng)*sg;let cur=c,prev=null,run=0;
+  for(let st=0;st<10&&run<2;st++){let best=null,bv=-2;for(const n of cur.nb){const o=cells[n];if(o===prev||o===c||isWaterT(o.terr)||o.terr==='pass')continue;const dx=o.x-cur.x,dy=o.y-cur.y;const v=(dx*ax+dy*ay)/Math.hypot(dx,dy);if(v>bv){bv=v;best=o}}
+   if(!best||bv<.3)break;if(best.terr==='peak'){best.terr='mount';best.elev=Math.min(best.elev,.8);best.passRoad=true;run=0}else run++;prev=cur;cur=best}}}
  // 군 배정
  const AN=[];for(const id in GUN)for(const a of GUN[id].anchors)AN.push([a[0],a[1],id]);
  for(const c of cells){if(c.terr==='sea')continue;let b=null,bd=1e18;for(const a of AN){const d=(a[0]-c.x)**2+(a[1]-c.y)**2;if(d<bd){bd=d;b=a[2]}}if(c.fx&&c.fx.gun)b=c.fx.gun;else if(bd>(GUN_REACH[b]||HAN_D)**2||c.frontier){c.frontier=true;continue}c.gun=b;GUN[c.gun].cells.push(c.id)}
@@ -548,18 +552,21 @@ function buildRoads(){const ek=(a,b)=>a<b?a+'|'+b:b+'|'+a;
  const jit=c=>{const h=hashStr('r'+c.id);return[c.x+((h%100)/100-.5)*5,c.y+(((h>>8)%100)/100-.5)*5,Math.max(0,c.h||0)]};
  for(const ch of chains){let P=ch.ids.map(i=>jit(cells[i]));const n=P.length;
   const cut=(i,j)=>{const A=P[i],B=P[j];return[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2]};
-  if(cells[ch.ids[0]].town!=null)P[0]=cut(0,1);if(cells[ch.ids[n-1]].town!=null)P[n-1]=cut(n-1,n-2);
+  const ends=[];if(cells[ch.ids[0]].town!=null){const m=cut(0,1);ends.push([...m,...P[0].slice(0,2).map((v,i)=>m[i]+(v-m[i])*.8),P[0][2]]);P[0]=m}if(cells[ch.ids[n-1]].town!=null){const m=cut(n-1,n-2);ends.push([...m,...P[n-1].slice(0,2).map((v,i)=>m[i]+(v-m[i])*.8),P[n-1][2]]);P[n-1]=m}
   for(let r=0;r<2;r++){if(P.length<3)break;const Q=[P[0]];for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1];Q.push([A[0]*.75+B[0]*.25,A[1]*.75+B[1]*.25,A[2]*.75+B[2]*.25],[A[0]*.25+B[0]*.75,A[1]*.25+B[1]*.75,A[2]*.25+B[2]*.75])}Q.push(P[P.length-1]);P=Q}
-  ROAD_LINES.push({p:P,w:ch.w})}
+  ROAD_LINES.push({p:P,w:ch.w,ends})}
  ROAD_LINES.sort((a,b)=>a.w-b.w)}
 function onRoad(a,b){return ROAD.has(a<b?a+'|'+b:b+'|'+a)}
-function drawRoads(){const z=cam.z;if(z<.32)return;const zs=clamp(z*.85,.45,3.2);
- for(const pass of [0,1])for(const r of ROAD_LINES){if(r.w<1.5&&z<.9)continue;if(r.w<2.5&&z<.5)continue;
+function drawRoads(){const z=cam.z;if(z<1.1)return;const zs=clamp(z*.85,.45,3.2);
+ for(const pass of [0,1])for(const r of ROAD_LINES){if(r.w<1.5&&z<1.5)continue;
   const P=r.p.map(v=>proj(v[0],v[1],v[2]+.003));let any=false;for(const q of P)if(q[0]>-50&&q[0]<VW+50&&q[1]>-50&&q[1]<VH+50){any=true;break}if(!any)continue;
   const w=(r.w>=3?4.2:r.w>=2.5?3.4:r.w>=2.2?2.8:r.w>=2?1.9:1.2)*zs;
   ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)ctx.lineTo(P[i][0],P[i][1]);
   if(pass===0){ctx.strokeStyle='rgba(110,80,45,.45)';ctx.lineWidth=w+1.6*Math.min(zs,1.6)}else{ctx.strokeStyle=r.w>=2.5?'#cfae7c':'#d6ba8c';ctx.lineWidth=w}
-  if(r.w<1.5&&pass===1)ctx.setLineDash([w*3,w*1.4]);else ctx.setLineDash([]);ctx.stroke()}
+  if(r.w<1.5&&pass===1)ctx.setLineDash([w*3,w*1.4]);else ctx.setLineDash([]);ctx.stroke();
+  // 고을 쪽 끝: 고을 가운데까지 이어지며 흐려진다
+  ctx.setLineDash([]);for(const e of r.ends||[]){const a=proj(e[0],e[1],e[2]+.003),b=proj(e[3],e[4],e[5]+.003);const gr=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+   const col=pass===0?'110,80,45':(r.w>=2.5?'207,174,124':'214,186,140'),al=pass===0?.45:1;gr.addColorStop(0,`rgba(${col},${al})`);gr.addColorStop(1,`rgba(${col},0)`);ctx.strokeStyle=gr;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
  ctx.setLineDash([])}
 // 깊은 강의 흐름(상류→하류 위치값)
 for(const rv of RIVERS){if(!rv.deep)continue;const par=lineParam(rv.p);for(const c of cells)if(c.terr==='deep'&&c.name===rv.n)c.flow=par(c)}
@@ -1296,9 +1303,9 @@ function drawTokens(){tokHits=[];const z=cam.z;const sc=clamp(z*.55,.7,1.6);
  if(!PL)return;const p=entPos(PL.loc,PL.travel);const q=proj(p[0],p[1],Math.max(0,p[2]));const pa=plArmy();const onW=isWater(cells[PL.loc]);
  const u=1.3*sc;
  if(pa){drawBanner(q[0]+9*u,q[1]-2*u,'#2f5f8f',ME.name[0],fmtN(pa.troops)+(onW?' · 배':''),sc*1.15,pa.battle);tokHits.push({x:q[0]+9*u,y:q[1]-16*sc,r:18*sc,a:pa})}
- drawPiece(q[0]-(pa?6*u:0),q[1],u,ME);
+ drawStatue(q[0]-(pa?6*u:0),q[1],u*.85,ME);
  if(!pa&&(onW||plMode()!=='walk')){const m=onW?'배':MODE_N[plMode()];const bx=q[0]+10*u,by=q[1]-4*u;ctx.beginPath();ctx.arc(bx,by,5.5*u,0,7);ctx.fillStyle='#f3ead7';ctx.fill();ctx.strokeStyle='#8a6c34';ctx.lineWidth=1.2;ctx.stroke();drawIc(onW?'⛵':'🐎',bx,by,8*u)}
- tokHits.push({x:q[0],y:q[1]-16*u,r:16*u,me:true})
+ tokHits.push({x:q[0],y:q[1]-24*u,r:20*u,me:true})
 }
 // ===== 체스 말 (인물마다 모양·색이 다르다) =====
 const PIECE_COL={liubei:'#2f7a46',caocao:'#23407e',sunjian:'#a8291f',yuanshao:'#b08a24',yuanshu:'#7a5a1a',dongzhuo:'#4a2c1a',gongsunzan:'#d8d2c4',guanyu:'#1f6b52',zhangfei:'#2a2a2a',liubiao:'#4b6c8a',liuzhang:'#6a4a8a',madeng:'#8a5a2a',zhangjiao:'#c9a21e'};
@@ -1338,6 +1345,31 @@ function drawPiece(x,y,u,c){const col=PIECE_COL[c.id]||PIECE_PAL[hashStr(c.id)%P
  // 성씨 글자
  ctx.font=`700 ${7.2*u}px "Noto Serif KR",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=1.6*u;ctx.strokeStyle='rgba(0,0,0,.65)';const ch=surOf(c)[0];ctx.strokeText(ch,x,y-15*u);ctx.fillStyle='#f3d98a';ctx.fillText(ch,x,y-15*u);
  ctx.restore();return hy}
+// ===== 인물 동상: 초상화를 청동 흉상으로 바꿔 받침대 위에 세운다 =====
+const STATUE={};
+function statueOf(c){const key=c.id+'|'+gearOf(c)+'|'+[...c.tr.육체].join();let S=STATUE[key];if(S)return S.ready?S.cv:null;S=STATUE[key]={ready:false};
+ let svg=portrait(c,128);svg=svg.replace(/<circle cx="32" cy="32" r="31" fill="#efe3c6"\/>/,'').replace(/<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" fill="#d9c8a3" opacity=".55"\/>/,'').replace(/<circle cx="32" cy="32" r="31" fill="none"[^>]*\/>/,'').replace(/ clip-path="url\(#[^)]*\)"/,'');
+ if(!/xmlns=/.test(svg))svg=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+ const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');g.drawImage(im,0,0,128,128);const d=g.getImageData(0,0,128,128),p=d.data;
+  const D=[46,30,16],M=[138,94,48],L=[232,190,122];
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const y=(i>>2)/128|0,x=(i>>2)%128;let t=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255;t=Math.min(1,Math.max(0,t*1.05+(.5-x/128)*.25+(.5-y/128)*.15));
+   const A=t<.5?D:M,B=t<.5?M:L,u=t<.5?t*2:(t-.5)*2;p[i]=A[0]+(B[0]-A[0])*u;p[i+1]=A[1]+(B[1]-A[1])*u;p[i+2]=A[2]+(B[2]-A[2])*u}
+  g.putImageData(d,0,0);g.globalCompositeOperation='source-atop';const hl=g.createRadialGradient(42,36,4,52,52,70);hl.addColorStop(0,'rgba(255,240,200,.35)');hl.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=hl;g.fillRect(0,0,128,128);
+  S.cv=cv;S.ready=true;dirty=true};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return null}
+function drawStatue(x,y,u,c){ctx.save();
+ // 그림자
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+3*u,y+1*u,15*u,4.5*u,0,0,7);ctx.fill();
+ // 받침대 (돌)
+ const st=(x0,y0,w,h,dp)=>{const g=ctx.createLinearGradient(x0-w/2,0,x0+w/2,0);g.addColorStop(0,'#6e6a62');g.addColorStop(.35,'#c9c3b5');g.addColorStop(1,'#5a564f');ctx.fillStyle=g;ctx.strokeStyle='#2e2b27';ctx.lineWidth=.8*u;
+  ctx.beginPath();ctx.rect(x0-w/2,y0-h,w,h);ctx.fill();ctx.stroke();ctx.fillStyle='#ddd7ca';ctx.beginPath();ctx.moveTo(x0-w/2,y0-h);ctx.lineTo(x0-w/2+dp,y0-h-dp*.6);ctx.lineTo(x0+w/2+dp,y0-h-dp*.6);ctx.lineTo(x0+w/2,y0-h);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#4a4741';ctx.beginPath();ctx.moveTo(x0+w/2,y0);ctx.lineTo(x0+w/2+dp,y0-dp*.6);ctx.lineTo(x0+w/2+dp,y0-h-dp*.6);ctx.lineTo(x0+w/2,y0-h);ctx.closePath();ctx.fill();ctx.stroke()};
+ st(x,y,26*u,4*u,3*u);st(x,y-4*u,20*u,9*u,2.4*u);
+ // 이름판
+ ctx.fillStyle='#2a2620';ctx.fillRect(x-7*u,y-11.2*u,14*u,5*u);ctx.font=`700 ${4*u}px "Noto Serif KR",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e8c66a';ctx.fillText(c.name,x,y-8.7*u);
+ // 흉상
+ const cv=statueOf(c);const sz=38*u,top=y-13*u-sz*.99;
+ if(cv)ctx.drawImage(cv,x-sz/2,top,sz,sz);else{ctx.fillStyle='#8a5e30';ctx.beginPath();ctx.arc(x,top+sz*.55,sz*.35,0,7);ctx.fill()}
+ ctx.restore();return top}
 function drawBanner(x,y,col,ch,txt,s,fight){ctx.strokeStyle='#2a1a10';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-26*s);ctx.stroke();ctx.fillStyle=col;ctx.fillRect(x,y-26*s,15*s,12*s);ctx.strokeRect(x,y-26*s,15*s,12*s);ctx.fillStyle='#fff';ctx.font=`700 ${9*s}px "Noto Serif KR",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,x+7.5*s,y-20*s);
  ctx.font=`700 ${9.5*s}px sans-serif`;const w=ctx.measureText(txt).width+6;ctx.fillStyle='rgba(30,20,10,.8)';ctx.fillRect(x-w/2,y+1,w,12*s);ctx.fillStyle='#fff';ctx.fillText(txt,x,y+1+6*s);if(fight){drawIc('⚔',x-10*s,y-20*s,13*s)}}
 function pickCell(sx,sy){for(let k=lastVis.length-1;k>=0;k--){const [id,pts]=lastVis[k];if(inPoly(sx,sy,pts))return id}return null}
