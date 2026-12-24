@@ -1911,7 +1911,7 @@ let MM=null,mmDirty=true;const mmEl=$('#mm');const MMW=200,MMH=Math.round(200*MH
 function mmRender(){const d=Math.min(2,window.devicePixelRatio||1);if(!MM){MM=document.createElement('canvas')}MM.width=MMW*d;MM.height=MMH*d;const g=MM.getContext('2d');const k=MMW/MW*d;g.setTransform(k,0,0,k,0,0);g.fillStyle='#22486a';g.fillRect(0,0,MW,MH);
  for(const c of cells){if(c.terr==='sea')continue;const col=c.gun||isWater(c)?cellColor(c):c.base;g.fillStyle=rgb(col);g.strokeStyle=g.fillStyle;g.lineWidth=1.2/k*d;g.beginPath();const P=c.poly;g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.fill();g.stroke()}
  g.setTransform(d,0,0,d,0,0);g.drawImage(FOG,0,0,MMW,MMH);mmDirty=false}
-function mmDraw(){if(!PL)return;if(mmDirty||!MM)mmRender();const d=Math.min(2,window.devicePixelRatio||1);if(mmEl.width!==MMW*d){mmEl.width=MMW*d;mmEl.height=MMH*d;mmEl.style.height='auto'}const g=mmEl.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(MM,0,0);
+let mmMode=null;function mmDraw(){if(!PL)return;if(mmMode!==G.mode){mmMode=G.mode;mmDirty=true}if(mmDirty||!MM)mmRender();const d=Math.min(2,window.devicePixelRatio||1);if(mmEl.width!==MMW*d){mmEl.width=MMW*d;mmEl.height=MMH*d;mmEl.style.height='auto'}const g=mmEl.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(MM,0,0);
  const k=MMW/MW*d;g.setTransform(k,0,0,k,0,0);
  for(const T of TRIBES){if(T.cell==null)continue;const c=cells[T.cell];g.fillStyle='#5a2a10';g.beginPath();g.arc(c.x,c.y,14,0,7);g.fill()}
  const bw=$('#book').classList.contains('open')?$('#book').offsetWidth:0;const Q=[[0,0],[VW-bw,0],[VW-bw,VH],[0,VH]].map(p=>unproj(p[0],p[1]));
