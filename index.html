@@ -1149,7 +1149,7 @@ function dayTick(){if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.m
  dailyHist();
 }
 function monthly(){
- popMonthly();if(facMap()){dipMonthly();loyaltyMonthly()}
+ popMonthly();if(facMap()){dipMonthly();for(const k of facKeys())if(!FAC(k).fallen)unrestMonthly(k);loyaltyMonthly()}
  for(const id in GUN){const g=GUN[id];const gv=C[g.gov];const adm=gv?stat(gv,'관리'):8,cmd=gv?stat(gv,'통솔'):8;
   g.dev.agri=clamp(g.dev.agri+.15+(adm-8)*.04,0,100);g.dev.comm=clamp(g.dev.comm+.12+(adm-8)*.04,0,100);g.dev.mil=clamp(g.dev.mil+.08+(cmd-8)*.03,0,100);g.levyMax=Math.round(400+g.dev.mil*60+g.cells.length*20)}
  // 관직 업무
@@ -1159,6 +1159,7 @@ function monthly(){
  // 하인 급료, 장식 명성
  let wage=Math.round(PL.servants.reduce((s,k)=>s+SERV[k].w,0)*(1-pk('wage')));if(wage){PL.gold-=wage}
  PL.prestige+=PL.decor.reduce((s,i)=>s+(i.pr||0),0)+pk('pres');PL.gold+=pk('gold');PL.house=(PL.house||0)+(ME.office?1:0)+pk('house');if(ME.office)goalXp('office',12);
+ if(myKey()){const li=landIncome(myKey());PL.gold+=li}
  const pa=plArmy();if(pa&&!ME.office){const up=Math.round(pa.troops/120*(1-pk('upk')));PL.gold-=up;if(PL.gold<0){pa.morale=Math.max(.2,pa.morale-.15);news('군자금이 바닥나 병사들의 사기가 떨어진다.',true);PL.gold=0}}
  if(PL.gold<0)PL.gold=0;
  checkHist();
@@ -1646,9 +1647,9 @@ $('#medal').onclick=()=>{if(PL){UI.person(ME.id);UI.center()}};
 new MutationObserver(()=>document.body.classList.toggle('bk',$('#book').classList.contains('open'))).observe($('#book'),{attributes:true,attributeFilter:['class']});
 function updTop(){if(PL){if(updTop._g!=null&&PL.gold-updTop._g>=5)sfx('coin');updTop._g=PL.gold}$('#date').innerHTML=dateStr();$('#bSpd').textContent=G.play?SPD_SYM[G.spd]:'⏸';$('#bSpd').classList.toggle('on',G.play);$('#bSpd').dataset.tip=G.play?SPD_NAME[G.spd]:'일시정지';$('#spdMenu').querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',G.play?+b.dataset.s===G.spd:b.dataset.s==='0'));
  $('#cRose').setAttribute('transform',`rotate(${cam.rot*180/Math.PI})`);
- if(!PL)return;{const pa=plArmy();const sal=ME.office?ME.office.salary:0,wage=Math.round(PL.servants.reduce((s,k)=>s+SERV[k].w,0)*(1-pk('wage'))),up=pa&&!ME.office?Math.round(pa.troops/120*(1-pk('upk'))):0,pg=pk('gold'),gd=sal-wage-up+pg,pd=PL.decor.reduce((s,i)=>s+(i.pr||0),0)+pk('pres');const sg=v=>(v>=0?'+':'')+v;
+ if(!PL)return;{const pa=plArmy();const sal=ME.office?ME.office.salary:0,wage=Math.round(PL.servants.reduce((s,k)=>s+SERV[k].w,0)*(1-pk('wage'))),up=pa&&!ME.office?Math.round(pa.troops/120*(1-pk('upk'))):0,pg=pk('gold'),mk=myKey(),li=mk?landIncome(mk):0,ov=mk?overBy(mk):0,gd=sal-wage-up+pg+li,pd=PL.decor.reduce((s,i)=>s+(i.pr||0),0)+pk('pres')-ov;const sg=v=>(v>=0?'+':'')+v;
  const hd=(ME.office?1:0)+pk('house');const dl=v=>`<small class="dlt ${v<0?'neg':''}">(${sg(v)})</small>`;
- $('#res').innerHTML=`<span id="rbtns"><button class="rbtn" data-tip="목표" onclick="UI.goals()">🪧${PL.goal&&gpts(PL.goal)>0?'<i class="rdot"></i>':''}</button><button class="rbtn" data-tip="백과사전" onclick="UI.enc()">📖</button></span><span class="ico" ${tip(`금 ${Math.floor(PL.gold)}\n매달\t${sg(gd)}\n녹봉\t+${sal}\n하인 급료\t-${wage}\n군세 유지비\t-${up}${pg?`\n목표 이점\t+${pg}`:''}`)}>💰 ${Math.floor(PL.gold)} ${dl(gd)}</span><span class="ico" ${tip(`명성 ${PL.prestige}\n매달\t${sg(pd)}\n장식품\t+${pd}`)}>⭐ ${PL.prestige} ${dl(pd)}</span><span class="ico" ${tip(`가문 명성 ${PL.house||0}\n집안에 쌓여 대대로 이어진다\n매달\t${sg(hd)}\n관직에 있음\t+${hd}\n관직을 얻을 때\t+10\n전투에서 이길 때\t+2`)}>🏯 ${PL.house||0} ${dl(hd)}</span>`}
+ $('#res').innerHTML=`<span id="rbtns"><button class="rbtn" data-tip="목표" onclick="UI.goals()">🪧${PL.goal&&gpts(PL.goal)>0?'<i class="rdot"></i>':''}</button><button class="rbtn" data-tip="백과사전" onclick="UI.enc()">📖</button></span><span class="ico" ${tip(`금 ${Math.floor(PL.gold)}\n매달\t${sg(gd)}\n녹봉\t+${sal}${mk?`\n영지 수입 (${facGuns(mk).length}군)\t+${li}${ov?`\n  한계 초과 −${Math.min(60,ov*10)}%\t`:''}`:''}\n하인 급료\t-${wage}\n군세 유지비\t-${up}${pg?`\n목표 이점\t+${pg}`:''}`)}>💰 ${Math.floor(PL.gold)} ${dl(gd)}</span><span class="ico" ${tip(`명성 ${PL.prestige}\n매달\t${sg(pd)}\n장식품\t+${pd+ov}${ov?`\n영지 한계 초과\t-${ov}`:''}`)}>⭐ ${PL.prestige} ${dl(pd)}</span><span class="ico" ${tip(`가문 명성 ${PL.house||0}\n집안에 쌓여 대대로 이어진다\n매달\t${sg(hd)}\n관직에 있음\t+${hd}\n관직을 얻을 때\t+10\n전투에서 이길 때\t+2`)}>🏯 ${PL.house||0} ${dl(hd)}</span>`}
  if(updTop._me!==ME.id+'|'+(ME.title||'')){updTop._me=ME.id+'|'+(ME.title||'');$('#medal').innerHTML=face(ME,98);$('#meName').innerHTML=`${ME.name}<small>${ME.title||''}</small>`}
  const pa=plArmy();const wx=weatherAt(cells[PL.loc]);let s=`${cells[PL.loc].name} · ${isWater(cells[PL.loc])?'배':MODE_N[plMode()]} · ${wx.i} ${wx.n}`;if(PL.horse&&PL.ride&&!pa)s+=` · 🐎 ${Math.round(PL.horse.sta)}`;
  if(pa)s+=`<br>⚑ ${fmtN(pa.troops)}명 · 사기 ${Math.round(pa.morale*100)}%${pa.battle?` · <b style="color:#9e2f25">전투 중</b> <button class="btn small" onclick="plRetreat()">후퇴</button>`:''}`;
@@ -1861,6 +1862,7 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
   if(!mine){const it=intentOf(c);if(it)h+=`<div class="row" style="margin-top:6px"><span>🎯 지금 하려는 일</span><b style="text-align:right">${it}</b></div>`;if(c.lord&&FAC(c.lord)&&FAC(c.lord).lc!==c.id)h+=`<div class="row"><span>소속</span><b>${facName(c.lord)}의 ${c.title||'장수'}${c.loy!=null&&(c.lord===myKey()||stat(ME,'계책')>=12)?' · 충성 '+c.loy:''}</b></div>`}
   if(mine){tutFlag('me');if(UI_NOTE.k&&UI_NOTE.k.startsWith('s:'))tutFlag('stat');if(G.tut)setTimeout(tutCheck,0)}
   h+=`</div><div class="sec">능력치</div>${statGrid(c)}<div class="sec">특성</div>${traitIcons(c)}`;
+  if(mine&&myKey())h+=`<div class="sec">영지</div>`+limitHtml(myKey());
   if(mine)h+=`<div class="sec">목표</div><button class="btn full" onclick="UI.goals()"><span>🪧 ${PL.goal?`<b style="color:${STAT_COL[GOALBY[PL.goal].s]}">${GOALBY[PL.goal].n}</b> · 포인트 ${gpts(PL.goal)}`:'목표를 정하지 않았다'}</span><span class="mut">›</span></button>`;
   const eq=mine?PL.items.filter(i=>i.k==='weapon'||i.k==='armor'):(PL.flags.taoyuan&&id==='guanyu'?[{n:'청룡언월도',e:{}}]:PL.flags.taoyuan&&id==='zhangfei'?[{n:'장팔사모',e:{}}]:[]);
   const icard=(ic,n,sub,t,extra)=>`<div class="pcard icard" ${tip(t)} ${extra||''}><span class="bigic">${ic}</span><b>${n}</b>${sub?`<span class="mut">${sub}</span>`:''}</div>`;
@@ -1888,7 +1890,7 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
    h+=`<div class="sec">관군</div>`+(han.length?han.map(armyRow).join(''):'<div class="mut">없음</div>')}
   else if(key.startsWith('l_')){const k=key.slice(2);const L=SC.nations?SC.nations[k]:SC.lords[k];const gs=Object.values(GUN).filter(g=>ownerOf(g)===k);title=SC.nations?L.n+' ('+L.lead+')':L.n;
    const LC=leaderOf(k);if(LC)h+=`<div class="sec">${SC.nations?'군주':'군웅'}</div><button class="btn full" onclick="UI.person('${LC.id}')"><span class="person">${face(LC)}<span><b>${LC.name}</b><br><span class="mut">${LC.title}${k!==myKey()&&intentOf(LC)?' · '+intentOf(LC):''}</span></span></span><span>›</span></button>`;
-   h+=dipHtml(k);
+   h+=limitHtml(k);h+=dipHtml(k);
    h+=`<div style="margin:6px 0">${ico('🏯',gs.length+'군','다스리는 군·국 (이 지도 범위)')}${ico('🏛',L.cap.replace(' 도심',''),'근거지')}${ico('⚑',fmtN(gs.reduce((s,g)=>s+g.levy,0)),'평시 병력 합계')}</div>`;const offs=lordOfficers(k);if(offs.length)h+=`<div class="sec">장수 ${offs.length}</div>`+offs.slice(0,12).map(c=>`<button class="btn full" onclick="UI.person('${c.id}')"><span class="person">${face(c,30)}<span><b>${c.name}</b> <span class="mut">통솔 ${stat(c,'통솔')}${k!==myKey()&&c.loy!=null&&stat(ME,'계책')>=12?' · 충성 '+c.loy:''}</span></span></span><span>›</span></button>`).join('');
    const ars=G.armies.filter(a=>sideOf(a)===k);if(ars.length)h+=`<div class="sec">군세 ${ars.length} · ${fmtN(ars.reduce((s,a)=>s+a.troops,0))}명</div>`+ars.map(a=>`<button class="btn full" onclick="UI.goTo(${a.cell});UI.army(G.armies.find(x=>x.id===${a.id}))"><span>${a.name}</span><span class="mut">${fmtN(a.troops)}명 · ${cells[a.cell].name}</span></button>`).join('');
    h+=`<div class="sec">군·국</div>`+gs.map(g=>`<button class="btn full" onclick="UI.gun('${g.id}')"><span>${g.full}</span><span class="mut">${PROVS[g.prov].n}</span></button>`).join('')}
@@ -2217,7 +2219,8 @@ function capImg(t,kind){const w=440,h=170;const fire=kind!=='점령';let s=`<svg
  for(let i=0;i<22;i++){const x=20+i*19+(i%2)*6,y=h-22-(i%3)*6;s+=`<circle cx="${x}" cy="${y-9}" r="3.4" fill="#2a1a10"/><path d="M${x-4} ${y}l4-8 4 8z" fill="${i%5===0?'#c0392b':'#4a3a2a'}"/>${i%4===0?`<line x1="${x+5}" y1="${y}" x2="${x+5}" y2="${y-20}" stroke="#3a2a1a" stroke-width="1.4"/>`:''}`}
  return s+'</svg>'}
 function captureChoice(a,t){if(a._cap)return;a._cap=1;const pop=t.pop||5000;const g1=Math.round(pop/1000*3*(1+pk('loot'))),g2=Math.round(pop/1000*5*(1+pk('loot')));const fin=()=>{a._cap=0;a.order=null;a.siege=null;t.gar=null};
- showEvent(`${t.name} 함락`,`${capImg(t,'점령')}<b>${a.name}</b>이(가) <b>${t.name}</b>에 들어섰다. 백성들이 문을 닫고 숨죽여 기다린다.<br>고을 인구 ${fmtN(pop)}명.`,[
+ const mk=myKey();const willOver=mk&&!facGuns(mk).includes(t.gun)&&facGuns(mk).length+1>facLimit(mk);
+ showEvent(`${t.name} 함락`,`${capImg(t,'점령')}<b>${a.name}</b>이(가) <b>${t.name}</b>에 들어섰다. 백성들이 문을 닫고 숨죽여 기다린다.<br>고을 인구 ${fmtN(pop)}명.${willOver?`<br><b style="color:#9e2f25">⚠ 차지하면 영지가 ${facGuns(mk).length+1}군이 되어 한계(${facLimit(mk)}군, ${facTitle(mk)})를 넘는다.</b>`:''}`,[
   {t:'🏯 점령한다',s:'고을을 그대로 내 영토로 삼는다 · 명성 +5, 가문 명성 +3',f:()=>{occupyGun(t.gun,a);goalXp('occupy',15);fin()}},
   {t:'💰 약탈한 뒤 점령한다',s:`금 +${g1} · 인구 −15% · 30일 동안 약탈당함 · 명성 +1`,f:()=>{PL.gold+=g1;t.pop=Math.round(pop*.85);t.raided=Math.max(t.raided||0,30);occupyGun(t.gun,a);PL.prestige-=4;goalXp('occupy',10);goalXp('plot',5);fin()}},
   {t:'🔥 약탈만 한다',s:`금 +${g2} · 인구 −25% · 60일 동안 약탈당함 · 명성 −3 · 고을은 차지하지 않는다`,f:()=>{PL.gold+=g2;t.pop=Math.round(pop*.75);t.raided=Math.max(t.raided||0,60);PL.prestige=Math.max(0,PL.prestige-3);news(`${a.name}이(가) ${t.name}을(를) 약탈했다. 금 +${g2}`,true);goalXp('plot',8);fin()}}])}
@@ -2337,7 +2340,7 @@ const GOAL_TRAIT={general:['용감','역전의 용사'],grand:['야심'],raider:
 function chooseGoal(c){if(c.aiGoal)return c.aiGoal;let best=null,bv=-1;for(const g of GOALS){let v=stat(c,g.s)+R()*2;for(const t of GOAL_TRAIT[g.id]||[])if(hasTraitSafe(c,t))v+=4;if(v>bv){bv=v;best=g.id}}return c.aiGoal=best}
 function aggrOf(k){const c=leaderOf(k);if(!c)return .4;const F=FAC(k);let v=GOAL_AGGR[chooseGoal(c)]??.4;
  const T={야심:.2,용감:.1,성급:.1,겁쟁이:-.2,인자:-.1,침착:-.05};for(const t in T)if(hasTraitSafe(c,t))v+=T[t];
- if(F.g0&&facGuns(k).length<=F.g0/2)v=.1;return clamp(v,0,1)}
+ if(overBy(k))v*=.5;if(F.g0&&facGuns(k).length<=F.g0/2)v=.1;return clamp(v,0,1)}
 // 특성 가중치
 const TW={야심:{war:1.6,draft:1.4,rebel:2,obey:.85,seek:1.5},용감:{attack:1.5,peace:.7,train:1.3,suppress:1.5},겁쟁이:{attack:.5,defend:1.5,peace:1.5,suppress:.4},성급:{attack:1.3,wait:.5},침착:{wait:1.3,defend:1.2,order:1.2},인자:{develop:1.3,loot:.2,embezzle:.2},탐욕:{loot:2.5,embezzle:4,trade:1.5},근면:{develop:1.5,order:1.3,rest:.3},나태:{rest:3,develop:.4},박학:{study:2},총명:{study:1.5},애주가:{drink:3},정직:{obey:1.15,embezzle:.1,rebel:.3},기만:{rebel:1.5},잔인:{loot:2,develop:.6}};
 function tw(c,act){let m=1;if(!c)return m;for(const cat in c.tr)for(const t of c.tr[cat])if(TW[t]&&TW[t][act])m*=TW[t][act];return m}
@@ -2354,7 +2357,7 @@ function aiOrder(a,cell,enemy,why){const c=C[a.cmd];if(c&&!obeys(c,c.loy??60)){i
  orderCore(a,cell,enemy);if(c)c.intent=why||`${cells[cell].name}(으)로 ${({move:'진군',attack:'공격',take:'점령',siege:'공성'})[a.order&&a.order.t]||'진군'}`}
 // ===== 군웅의 한 달 =====
 function initAI(){if(!facMap())return;G.dip=G.dip||{};G.aiLevies=G.aiLevies||[];
- for(const k of facKeys()){const F=FAC(k);const L=leaderOf(k);F.g0=F.g0||facGuns(k).length;if(F.gold==null)F.gold=80+F.g0*12;if(k===myKey())continue;
+ for(const k of facKeys()){const F=FAC(k);const L=leaderOf(k);const lt=(LEAD_T[SC.id]||{})[k];if(lt&&L!==ME)L.title=lt;F.g0=F.g0||facGuns(k).length;if(F.gold==null)F.gold=80+F.g0*12;if(k===myKey())continue;
   if(lordOfficers(k).length<2){const capT=TOWNBY[F.cap];for(let i=lordOfficers(k).length;i<2+Math.floor(F.g0/6);i++){const x=genChar({loc:capT.cell,title:'장수',born:G.y-ri(22,45)});x.lord=k;x.st[1]=Math.max(x.st[1],ri(8,15))}}
   for(const c of lordOfficers(k))initLoy(c,k);chooseGoal(L)}
  // 시나리오에 나온 장수들의 소속
@@ -2362,7 +2365,7 @@ function initAI(){if(!facMap())return;G.dip=G.dip||{};G.aiLevies=G.aiLevies||[];
  for(const k in R2)if(FAC(k)||Object.keys(facMap()).some(j=>FAC(j).lead===C[k]?.name)){const key=FAC(k)?k:Object.keys(facMap()).find(j=>FAC(j).lead===C[k].name);for(const id of R2[k])if(C[id]&&C[id].alive&&!C[id].lord){C[id].lord=key;initLoy(C[id],key)}}
  for(const k of facKeys())for(const j of facKeys())if(k<j)dipOf(k,j)}
 function lordMonthly(k){const F=FAC(k);if(!F||F.fallen||k===myKey())return;const L=leaderOf(k);const ag=aggrOf(k);
- const guns=facGuns(k);const mine=G.armies.filter(a=>a.lord===k);const upk=Math.round(mine.reduce((s,a)=>s+a.troops,0)/120);F.gold+=guns.length*10-upk;
+ const guns=facGuns(k);const mine=G.armies.filter(a=>a.lord===k);const upk=Math.round(mine.reduce((s,a)=>s+a.troops,0)/120);F.gold+=landIncome(k)-upk;
  if(F.gold<0&&mine.length){const a=mine.sort((x,y)=>x.troops-y.troops)[0];const t=townAt(a.cell);if(t)t.pop+=Math.round(a.troops);removeArmy(a);news(`금이 떨어져 ${a.name}이(가) 해산했다.`,false);F.gold=0}
  // 외교
  const others=facKeys().filter(j=>j!==k&&!FAC(j).fallen);
@@ -2372,7 +2375,7 @@ function lordMonthly(k){const F=FAC(k);if(!F||F.fallen||k===myKey())return;const
   else if(D.st==='peace'&&relOp(k,j)>=10&&others.some(x=>atWar(k,x))&&D.until<=G.day&&R()<.3){if(j===myKey())offerToPlayer(k,'nap');else if(aiAccepts(j,k,'nap'))setPact(k,j,'nap')}
   if(D.st==='nap'&&D.until<=G.day)D.st='peace'}
  const wars=others.filter(j=>atWar(k,j));
- if(!wars.length&&R()<ag*.35){let best=null,bv=0;const myP=facPower(k);for(const j of others){const D=dipOf(k,j);if(D.st!=='peace'||D.until>G.day||!facAdj(k,j)||relOp(k,j)>=30)continue;if(j===myKey()&&G.day<180)continue;const r=myP/Math.max(1,facPower(j));if(r<1.3)continue;const v=ag*r*tw(L,'war')-relOp(k,j)/100;if(v>bv){bv=v;best=j}}
+ if(!wars.length&&facGuns(k).length<facLimit(k)+2&&R()<ag*.35){let best=null,bv=0;const myP=facPower(k);for(const j of others){const D=dipOf(k,j);if(D.st!=='peace'||D.until>G.day||!facAdj(k,j)||relOp(k,j)>=30)continue;if(j===myKey()&&G.day<180)continue;const r=myP/Math.max(1,facPower(j));if(r<1.3)continue;const v=ag*r*tw(L,'war')-relOp(k,j)/100;if(v>bv){bv=v;best=j}}
   if(best&&bv>.6)declareWar(k,best,j_reason(L))}
  const wars2=others.filter(j=>atWar(k,j));
  // 징집
@@ -2468,6 +2471,21 @@ function rebel(c,a){const old=c.lord;const m=facMap();const key=c.id;const t=(ne
  news(`⚠ <b>${c.name}</b>이(가) ${facName(old)}을(를) 배신하고 ${t.name}에서 독립했다!`,true,{cell:t.cell,chars:[c.id]});sfx('drum')}
 function dipMonthly(){const K=facKeys().filter(k=>!FAC(k).fallen);for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=K[i],b=K[j];const D=dipOf(a,b);
  if(sharedThreat(a,b))D.op+=3;if(D.st==='war')D.op-=2;if(D.st==='ally')D.op+=1;D.op=clamp(D.op,-100,100);if(G.m===1)for(const x in D.gr)D.gr[x]=Math.round(D.gr[x]/2)}}
+
+// ===== 관직과 영지 한계 =====
+function rankLimit(ti){ti=ti||'';let v=2;const T=[[/황제/,Infinity],[/왕$|왕·|^.{0,3}왕$/,80],[/승상|공$/,60],[/거기장군|표기장군|대장군/,15],[/^(전|후|좌|우)장군|·(전|후|좌|우)장군/,10],[/목$|목·|주목/,8],[/장군/,6],[/자사/,5],[/중랑장/,4],[/태수|상$|윤$/,3]];for(const [re,n] of T)if(re.test(ti))v=Math.max(v,n);return v}
+function facTitle(k){const L=leaderOf(k);if(!L)return'';return L===ME&&ME.office?ME.office.title:(L.title||'')}
+function facLimit(k){return rankLimit(facTitle(k))}
+function overBy(k){return k&&FAC(k)?Math.max(0,facGuns(k).length-facLimit(k)):0}
+function landIncome(k){const n=facGuns(k).length;return Math.round(n*10*(1-Math.min(.6,.1*overBy(k))))}
+function limitHtml(k){const n=facGuns(k).length,L=facLimit(k),o=overBy(k);return`<div class="row"><span>영지 / 한계</span><b style="color:${o?'#9e2f25':''}">${n} / ${L===Infinity?'∞':L}군 <span class="mut">(${facTitle(k)||'관직 없음'})</span></b></div>`+(o?`<div class="mut" style="font-size:12px;color:#9e2f25;margin:2px 0 6px">⚠ ${o}군 넘침 · 영지 수입 −${Math.min(60,o*10)}% · 매달 명성 −${o} · 장수 충성 −${Math.min(5,o)} · 민란 확률 ${Math.min(30,o*3)}%</div>`:'')}
+function unrestMonthly(k){const o=overBy(k);if(!o)return;const F=FAC(k);
+ if(k===myKey()){PL.prestige=Math.max(0,PL.prestige-o);for(const id of PL.companions){const c=C[id];if(c)c.op-=Math.min(3,o)}}
+ for(const c of Object.values(C))if(c.alive&&c.lord===k&&c.loy!=null)c.loy=Math.max(0,c.loy-Math.min(5,o));
+ if(R()<Math.min(.3,.03*o)){const cap=TOWNBY[F.cap];const cc=cap?cells[cap.cell]:null;const gs=facGuns(k);if(!gs.length||!cc)return;const gid=gs.sort((a,b)=>Math.hypot(GUN[b].cx-cc.x,GUN[b].cy-cc.y)-Math.hypot(GUN[a].cx-cc.x,GUN[a].cy-cc.y))[0];const g=GUN[gid];
+  for(const t of towns)if(t.gun===gid){if(t.gar!=null||walled(t))t.gar=Math.round(garOf(t)/2);t.pop=Math.round(t.pop*.95);t.raided=Math.max(t.raided||0,30)}g.dev.agri=Math.max(0,g.dev.agri-2);g.dev.comm=Math.max(0,g.dev.comm-2);
+  news(`🔥 다스리기 벅찬 <b>${g.full}</b>에서 민란이 일어났다. (${facName(k)} · 영지가 한계를 ${o}군 넘었다)`,k===myKey(),{cell:g.seatCell})}}
+const LEAD_T={warlords:{yuanshao:'거기장군',gongsunzan:'전장군',yuanshu:'좌장군',caocao:'연주목',liubei:'서주목',liubiao:'형주목',liuyao:'양주자사',liuzhang:'익주목',zhanglu:'진민중랑장',madeng:'정서장군',gongsundu:'요동태수',shixie:'교지태수'},three:{wei:'승상',shu:'형주목',wu:'거기장군',yi:'익주목',hz:'진민중랑장',xl:'정서장군'}};
 // 의도 보기
 function intentOf(c){if(!c||c===ME)return null;const mineSide=(c.lord&&c.lord===myKey())||(PL&&PL.companions.includes(c.id));const k=Object.keys(facMap()||{}).find(j=>FAC(j).lc===c.id);
  const txt=c.intent||(k?(c.intent=null,null):null);if(!txt)return null;return josa(mineSide||stat(ME,'계책')>=12?txt:'알 수 없다 (내 계책 12 이상이면 보인다)')}
