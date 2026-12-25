@@ -188,6 +188,7 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
 .siegev{width:100%;display:block;border-radius:6px;border:1px solid #8a7a5a;margin-bottom:6px}
 .bwrap{display:flex;gap:8px}.bside{flex:1;border:1px solid;border-left-width:4px;border-radius:6px;padding:6px 8px;background:#fffaf055}
 .card.sc.tut{min-width:150px}.card.sc.tut.off{opacity:.45;cursor:not-allowed}
+#scoBox{background:linear-gradient(180deg,#232a36,#161a21);border:1px solid var(--gold3);border-radius:8px;padding:8px 11px;color:#eadfc6;font-size:12.5px;width:212px;box-sizing:border-box;box-shadow:0 4px 14px #000a;pointer-events:auto;cursor:pointer}#scoBox .tt{display:flex;justify-content:space-between;color:#e2c27a;margin-bottom:4px}#scoBox .tt span{opacity:.75;font-size:11.5px}#scoBox.fold .so{display:none}#scoBox .so{display:flex;gap:6px;padding:4px 0;border-top:1px solid #ffffff14}#scoBox .so i{font-style:normal;color:#c9a55a;width:12px}#scoBox .so.d{opacity:.55}#scoBox .so.d b{text-decoration:line-through}#scoBox .sp{color:#e2c27a;font-size:11.5px}#scoBox .sd{font-size:11px;opacity:.7}#scoBox .sr{font-size:11px;color:#9fc28a}
 #tutBox{background:linear-gradient(180deg,#232a36,#161a21);border:1px solid var(--gold3);border-radius:8px;padding:9px 11px;color:#eadfc6;font-size:12.5px;max-width:250px;box-shadow:0 4px 14px #000a;pointer-events:auto}
 #tutBox .tt{display:flex;justify-content:space-between;color:#e2c27a;gap:8px}#tutBox .tdots{display:flex;gap:3px;margin:5px 0}#tutBox .tdots i{flex:1;height:4px;border-radius:2px;background:#ffffff22}#tutBox .tdots i.d{background:#8fbf6a}#tutBox .tdots i.c{background:#e2c27a}
 #tutBox .tg{font-weight:700;font-size:14px;margin:4px 0 2px}#tutBox .td{line-height:1.5;opacity:.9}#tutBox .tr{margin-top:5px;color:#9fd08a;font-size:11.5px}
@@ -1243,7 +1244,7 @@ function rejoin(aid){const pa=plArmy();const a=G.armies.find(x=>x.id===aid);if(!
 function repursue(){const t=G.armies.find(a=>a.id===PL.pursue.id);if(!t){PL.pursue=null;PL.travel=null;toastMsg('추적하던 군세가 사라졌다');return}
  if(PL.pursue.last===t.cell&&PL.travel)return;PL.pursue.last=t.cell;const p=findPath(PL.loc,t.cell,'army');if(!p){PL.pursue=null;toastMsg('추적할 길이 없다');return}
  if(PL.pursue.mode==='follow'&&p.path.length<=2){PL.travel=null;return}startTravel(PL,p.path,'army')}
-function dayTick(){if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.mode==='realm')colCache=null;
+function dayTick(){scoTick();if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.mode==='realm')colCache=null;
  G.day++;G.d++;if(G.d>30){G.d=1;G.m++;if(G.m>12){G.m=1;G.y++;yearly()}if(G.y>END_Y||(G.y===END_Y&&G.m>=END_M)){G.over=true;G.play=false;setTimeout(()=>gameEnd(),0);return}monthly();unifyCheck()}
  for(const t of towns)if(t.raided>0)t.raided--;
  aiDaily();militaryDaily();
@@ -2583,6 +2584,28 @@ function tutCheck(){const T=G.tut;if(!T||T.done)return;const S=TSTEPS[T.id];cons
   if(T.step>=S.length){T.done=true;G.play=false;setTimeout(()=>showEvent(`튜토리얼 ${T.id} 완료`,`<b>${TUTS[T.id-1].n}</b>를 모두 마쳤다.<br>이 인물로 계속하면 이제부터는 정해진 목표 없이 자유롭게 진행한다. 오른쪽 위 🪧에서 나만의 목표를 정할 수 있다.`,[{t:'이 인물로 계속한다',s:'튜토리얼 안내를 닫고 자유롭게 진행',f:()=>{G.tut=null;tutDraw()}},{t:'그만한다',s:'처음 메뉴로 돌아간다',f:()=>location.reload()}]),200)}
   tutDraw();updTop();if(!T.done)setTimeout(tutCheck,600)}}
 function rwTxt(r){return[r.gx?'목표 경험치 +'+r.gx:'',r.g?'금 +'+r.g:'',r.p?'명성 +'+r.p:'',r.h?'가문 명성 +'+r.h:''].filter(Boolean).join(', ')}
+// ===== 시나리오 목표 (미니맵 아래) =====
+function provOwn(p){const k=plSide();const gs=Object.keys(GUN).filter(id=>GUN[id].prov===p);const n=k?gs.filter(id=>ownerOf(GUN[id])===k).length:0;return[n,gs.length]}
+function townOwn(nm){const t=TOWNBY[nm];const k=plSide();return !!(t&&k&&ownerOf(GUN[t.gun])===k)}
+function myGunN(){const k=plSide();return k?facGuns(k).length:0}
+const O_UNIFY={id:'unify',t:'천하통일',d:'남은 세력을 모두 무너뜨리거나 항복시킨다',ok:()=>!!G.unified,r:{p:0}};
+const O_PROV=(p,n)=>({id:'prov_'+p,t:`${PROVS[p].n}를 차지한다`,d:'',ok:()=>{const [a,b]=provOwn(p);return b>0&&a>=b},pr:()=>{const [a,b]=provOwn(p);return `${a}/${b}`},r:{p:40,g:200}});
+const O_GUNS=n=>({id:'guns'+n,t:`군 ${n}개를 다스린다`,d:'',ok:()=>myGunN()>=n,pr:()=>`${myGunN()}/${n}`,r:{p:30,g:150}});
+const O_TOWN=(nm,lab)=>({id:'town_'+nm,t:lab,d:`${nm.split(' ')[0]}을(를) 손에 넣는다`,ok:()=>townOwn(nm),r:{p:30,g:150}});
+const O_FALL=(k,lab)=>({id:'fall_'+k,t:lab,d:'그 세력을 무너뜨리거나 항복시킨다',ok:()=>!!(FAC(k)&&FAC(k).fallen),r:{p:50,g:200}});
+function scObjs(){const id=G.scen||SC.id;const k=plSide();
+ if(id==='yellow')return[{id:'yt',t:'황건적을 토벌한다',d:'황건적 군세를 모두 무너뜨린다',ok:()=>G.day>30&&!G.armies.some(a=>a.fac==='yt'&&a.troops>0),r:{p:40,g:100}},{id:'office',t:'관직을 얻는다',d:'',ok:()=>!!ME.office,r:{p:10,g:50}},{id:'pres100',t:'명성 100',d:'',ok:()=>PL.prestige>=100,pr:()=>`${Math.floor(PL.prestige)}/100`,r:{p:0,g:100}},O_UNIFY];
+ if(id==='coalition'){if(k==='dongzhuo')return[{id:'cbreak',t:'연합군을 흩어 놓는다',d:'연합 세력 세 곳을 무너뜨리거나 항복시킨다',ok:()=>facKeys().filter(x=>x!=='dongzhuo'&&FAC(x).fallen).length>=3,pr:()=>`${facKeys().filter(x=>x!=='dongzhuo'&&FAC(x).fallen).length}/3`,r:{p:50,g:300}},{id:'holdca',t:'193년까지 장안을 지킨다',d:'',ok:()=>G.y>=193&&townOwn('장안 도심'),r:{p:30,g:150}},O_GUNS(25),O_UNIFY];
+  return[O_TOWN('낙양 도심','낙양에 먼저 들어간다'),O_FALL('dongzhuo','동탁을 무너뜨린다'),O_GUNS(15),O_UNIFY]}
+ if(id==='warlords')return[{id:'emperor',t:'천자를 맞이한다',d:'헌제를 받들어 조정을 쥔다',ok:()=>!!k&&SC.courtHolder===k,r:{p:40,g:100}},{id:'aprov',t:'주 하나를 모두 차지한다',d:'',ok:()=>Object.keys(PROVS).some(p=>{const [a,b]=provOwn(p);return b>0&&a>=b}),r:{p:30,g:200}},O_GUNS(30),O_UNIFY];
+ if(id==='chibi'){if(k==='caocao')return[O_PROV('jing'),O_FALL('sunquan','강동을 평정한다'),O_GUNS(90),O_UNIFY];return[{id:'chibi',t:'적벽에서 조조를 막는다',d:'211년이 되기 전에 조조의 군을 8개 빼앗는다',ok:()=>{if(!FAC('caocao'))return false;const n=facGuns('caocao').length;if(G.cc0==null)G.cc0=n;return G.y<211&&n<=G.cc0-8},pr:()=>FAC('caocao')?`조조 ${facGuns('caocao').length}군${G.cc0!=null?' / 처음 '+G.cc0:''}`:'',r:{p:50,g:200}},O_PROV('jing'),O_GUNS(25),O_UNIFY]}
+ if(id==='three'){if(k==='wei')return[O_FALL('shu','촉을 무너뜨린다'),O_FALL('wu','오를 무너뜨린다'),O_UNIFY];if(k==='shu')return[O_PROV('yi'),O_TOWN('장안 도심','북벌로 장안을 되찾는다'),O_UNIFY];if(k==='wu')return[O_PROV('jing'),O_PROV('yang'),O_UNIFY];return[O_GUNS(20),O_UNIFY]}
+ return[O_GUNS(20),O_UNIFY]}
+function scoTick(){if(!PL||G.tut&&!G.tut.done)return;PL.sobj=PL.sobj||{};let ch=false;for(const o of scObjs()){if(!o||PL.sobj[o.id])continue;let ok=false;try{ok=o.ok()}catch(e){}if(ok){PL.sobj[o.id]=G.day;ch=true;if(o.r.p)PL.prestige+=o.r.p;if(o.r.g)PL.gold+=o.r.g;if(o.id!=='unify'){sfx('level');news(`🎯 시나리오 목표 <b>${o.t}</b>을(를) 이루었다.${o.r.p?` 명성 +${o.r.p}`:''}${o.r.g?` · 금 +${o.r.g}`:''}`,true)}}}if(ch)updTop();scoDraw()}
+function scoDraw(){let el=$('#scoBox');if(!PL||G.tut&&!G.tut.done){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='scoBox';$('#top').appendChild(el);el.onclick=()=>{el.classList.toggle('fold')}}
+ const O=scObjs().filter(Boolean);const done=PL.sobj||{};const n=O.filter(o=>done[o.id]).length;
+ el.innerHTML=josa(`<div class="tt"><b>🎯 ${SC.n||'시나리오'} 목표</b><span>${n}/${O.length} ▾</span></div>`+O.map(o=>{const d=!!done[o.id];let pr='';if(!d&&o.pr)try{pr=o.pr()}catch(e){}
+  return `<div class="so ${d?'d':''}"><i>${d?'✔':'○'}</i><div><b>${o.t}</b>${pr?` <span class="sp">${pr}</span>`:''}${o.d?`<div class="sd">${o.d}</div>`:''}${!d&&(o.r.p||o.r.g)?`<div class="sr">보상: ${[o.r.p?'명성 +'+o.r.p:'',o.r.g?'금 +'+o.r.g:''].filter(Boolean).join(' · ')}</div>`:''}</div></div>`}).join(''))}
 function tutDraw(){let el=$('#tutBox');const T=G.tut;if(!T||T.done){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='tutBox';$('#top').appendChild(el)}
  const S=TSTEPS[T.id];const st=S[T.step];if(!st)return;el.innerHTML=`<div class="tt"><b>튜토리얼 ${T.id} · ${TUTS[T.id-1].n}</b><span>${T.step+1}/${S.length}</span></div><div class="tdots">${S.map((x,i)=>`<i class="${i<T.step?'d':i===T.step?'c':''}"></i>`).join('')}</div><div class="tg">🎯 ${st.t}</div><div class="td">${st.d}</div><div class="tr">보상: ${rwTxt(st.r)}</div>`}
 
@@ -3139,7 +3162,7 @@ $('#sHov').oninput=e=>{$('#sHovVal').textContent=(e.target.value/1000)+'초'};
 $('#swTut').onclick=e=>{e.currentTarget.classList.toggle('on');renderStart()};
 $('#bStart').onclick=()=>{G.light=$('#swLight').classList.contains('on');G.tutorial=$('#swTut').classList.contains('on');G.debug=$('#swDbg').classList.contains('on');G.hoverMs=+$('#sHov').value;
  {const T0=tutOf(selS,selC);if(!(T0&&T0.ready))G.tutorial=false}if(G.tutorial){const T=tutOf(selS,selC);G.tut={id:T.id,step:0,f:{}};startGame(T.c,true,T.s);G.tut.start=PL.loc;G.tut.wins0=PL.wins;tutDraw();return}
- startGame(selC,$('#swHist').classList.contains('on'),selS)};
+ startGame(selC,$('#swHist').classList.contains('on'),selS);scoDraw()};
 function startGame(cid,hist,sid){G.levies=[];G.engines=[];sid=sid||'yellow';
  G.hist=hist;applyScenario(sid,cid);modeBtns();updDbg();ME=C[cid];PL={id:cid,gold:cid==='caocao'?300:60,prestige:cid==='caocao'?30:10,items:[],decor:[],servants:[],mansion:null,travel:null,busy:null,army:null,companions:[],flags:{},xp:{},hasHorse:cid==='caocao',ride:true,wins:0,loc:ME.loc,concs:[],house:cid==='caocao'?20:5,horse:cid==='caocao'?newHorse('조황비전'):null,sprint:false,forced:false};
  PL.onStep=n=>{PL.loc=n;const pa=plArmy();if(pa){pa.cell=n;if(G.armies.some(a=>a.cell===n&&a!==pa&&hostile(a,pa)&&a.rout<=0))PL.stopNow=true}onPlStep(n)};
