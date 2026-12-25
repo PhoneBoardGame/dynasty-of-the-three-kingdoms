@@ -1161,7 +1161,7 @@ function militaryDaily(){
   else if(o.t==='siege'){if(t&&ownerOf(GUN[t.gun])===sideOf(a)){a.order=null;a.siege=null;continue}if(!a.siege){a.siege={left:Math.max(4,30-2*(a.engines||0)-(ai?0:pk('siege')))};garOf(t);news(`${a.name}이(가) ${t.name}을(를) 에워쌌다. 수비군 ${fmtN(garOf(t))}명, 약 ${a.siege.left}일 걸린다.`,!ai||ownerOf(GUN[t.gun])===myKey(),{cell:t.cell})}else siegeDaily(a,t)}
   else if(o.t==='move')a.order=null}
  // 공격 명령: 목표를 따라간다
- for(const a of G.armies){if(!(a.sub||a.fac==='lord')||!a.order||a.order.t!=='attack')continue;const e=G.armies.find(x=>x.id===a.order.id);if(!e){a.order=null;continue}if(a.cell===e.cell)continue;const p=findPath(a.cell,e.cell,'army');if(p)startTravel(a,p.path,'army')}}
+ for(const a of G.armies){if(!(a.sub||a.fac==='lord')||!a.order||a.order.t!=='attack')continue;const e=G.armies.find(x=>x.id===a.order.id);if(!e){a.order=null;continue}if(a.cell===e.cell)continue;if(a.travel&&a.order.lc===e.cell)continue;a.order.lc=e.cell;const p=findPath(a.cell,e.cell,'army');if(p)startTravel(a,p.path,'army');else a.order=null}}
 function siegeSource(a){const mine=myGuns();const cand=towns.filter(t=>{const b=cityBuilds(t);return t.tier>=1&&(b.includes('공방')||b.includes('대장간'))&&(mine.length?mine.includes(t.gun):true)});if(!cand.length)return null;
  const D=daysFrom(a.cell,'army',60);let best=null,bd=1e9;for(const t of cand){const d=D[t.cell];if(d<bd){bd=d;best=t}}return best?[best,bd]:null}
 function orderEngines(aid,n){const a=G.armies.find(x=>x.id===aid);if(!a)return;const src=siegeSource(a);if(!src){toastMsg('투석기를 만들 수 있는 도시가 없다');return}const cost=n*(myGuns().length?15:20);if(PL.gold<cost){toastMsg('금이 모자란다');return}
@@ -2428,6 +2428,11 @@ function battleSides(L){L=L.filter(a=>a.rout<=0);const pl=L.find(a=>a.fac==='pl'
 // 외교
 function dk(a,b){return a<b?a+'|'+b:b+'|'+a}
 function leaderOf(k){const F=FAC(k);if(!F)return null;if(F.lc&&C[F.lc]&&C[F.lc].alive)return C[F.lc];
+ if(F.lc&&C[F.lc]){const old=C[F.lc];if(old===ME)return old;const kids=(old.kids||[]).map(i=>C[i]).filter(x=>x&&x.alive&&age(x)>=16&&x!==ME);const offs=lordOfficers(k).filter(x=>x!==ME&&!x.kid);
+  let sc=kids.sort((a,b)=>a.born-b.born)[0]||offs.sort((a,b)=>(stat(b,'통솔')+stat(b,'관리')+(b.loy||0)/10+(b.generic?0:8))-(stat(a,'통솔')+stat(a,'관리')+(a.loy||0)/10+(a.generic?0:8)))[0];
+  if(!sc){const capT=TOWNBY[F.cap];sc=genChar({loc:capT?capT.cell:old.loc,title:old.title,born:G.y-ri(30,50)})}
+  sc.lord=k;sc.title=old.title||sc.title;sc.hidden=false;F.lc=sc.id;const on=F.n;if(SC.nations)F.lead=sc.name;else F.n=sc.name;sc.loy=null;for(const g in GUN)if(GUN[g].holder===sc.id)GUN[g].holder=null;
+  for(const c of lordOfficers(k))if(c.loy!=null)c.loy=Math.max(0,c.loy-10);if(typeof G!=='undefined'&&G.day!=null)news(`<b>${old.name}</b>이(가) 죽고 <b>${sc.name}</b>이(가) ${on}의 세력을 이었다.`,k===plSide(),{chars:[sc.id]});colCache=null;return sc}
  let c=C[k]&&C[k].alive?C[k]:Object.values(C).find(x=>x.alive&&F.lead&&(x.name===F.lead||x.name===F.lead.split('·')[0]));
  if(!c){const capT=TOWNBY[F.cap];c=genChar({loc:capT?capT.cell:cells.findIndex(x=>x.gun),title:SC.nations?'군주':'군웅',born:G.y-ri(35,55)});c.name=(F.lead||F.n).split('·')[0];c.generic=false}
  F.lc=c.id;c.lord=k;return c}
@@ -2774,7 +2779,7 @@ const FORKS=[
   h:['기주를 빼앗는다','한복의 땅을 차지 · 명분 없는 전쟁의 페널티',()=>{noCbPenalty('yuanshao');for(const id of facGuns('hanfu'))setOwner(id,'yuanshao');FAC('yuanshao').cap='업 도심';news('한복이 겁을 먹고 기주를 원소에게 넘겼다.',true)}],
   a:['연합의 의리를 지킨다','명성 +15 · 한복 의견 +20',()=>{PL.prestige+=15;if(C.hanfu)addOp(C.hanfu,ME,'의리를 지킴',20,3600)}]},
  {sc:'coalition',ch:'lvbu',y:191,m:4,img:'court',t:'왕윤의 연환계',x:'사도 왕윤이 은밀히 부른다. "동탁은 나라의 역적이오. 장군이 그를 베면 천하가 장군을 우러를 것이오."',
-  h:['동탁을 죽인다','동탁 사망 · 장안에서 독립한 군웅이 된다',()=>{const D=C.dongzhuo;D.alive=false;const m=SC.lords;m.lvbu={n:'여포',col:'#7a2a7a',cap:'장안 도심',guns:[]};const take=facGuns('dongzhuo').filter(id=>['jingzhao','pingyi','fufeng'].includes(id));for(const id of take)setOwner(id,'lvbu');FAC('lvbu').lc='lvbu';FAC('lvbu').gold=200;ME.lord=null;ME.title='분무장군';ME.office={title:'분무장군',gun:take[0]||'jingzhao',salary:0,duty:'장안 통치'};const a=plArmy();if(a)a.lord=null;dipOf('lvbu','dongzhuo').st='war';for(const c of lordOfficers('dongzhuo'))if(['zhangliao','gaoshun'].includes(c.id))c.lord='lvbu';news('여포가 동탁을 베었다! 장안의 백성들이 춤을 추었다.',true);setMode('vassal',true)}],
+  h:['동탁을 죽인다','동탁 사망 · 장안에서 독립한 군웅이 된다',()=>{for(const id of ['zhangliao','gaoshun'])if(C[id])C[id].lord='lvbu_';const D=C.dongzhuo;D.alive=false;const m=SC.lords;m.lvbu={n:'여포',col:'#7a2a7a',cap:'장안 도심',guns:[]};const take=facGuns('dongzhuo').filter(id=>['jingzhao','pingyi','fufeng'].includes(id));for(const id of take)setOwner(id,'lvbu');FAC('lvbu').lc='lvbu';FAC('lvbu').gold=200;ME.lord=null;ME.title='분무장군';ME.office={title:'분무장군',gun:take[0]||'jingzhao',salary:0,duty:'장안 통치'};const a=plArmy();if(a)a.lord=null;dipOf('lvbu','dongzhuo').st='war';for(const id of ['zhangliao','gaoshun'])if(C[id]&&C[id].alive){C[id].lord='lvbu';if(!PL.companions.includes(id))PL.companions.push(id)}leaderOf('dongzhuo');news('여포가 동탁을 베었다! 장안의 백성들이 춤을 추었다.',true);setMode('vassal',true)}],
   a:['동탁에게 충성한다','동탁 의견 +25 · 충성 +20',()=>{addOp(C.dongzhuo,ME,'왕윤의 꾀를 고함',25,3600);ME.loy=Math.min(100,(ME.loy||50)+20)}]},
  {sc:'warlords',ch:'caocao',y:196,m:1,img:'court',t:'천자를 맞이하다',x:'헌제가 이각·곽사의 손을 벗어나 낙양으로 돌아왔다. 순욱이 말한다. "천자를 받들어 따르지 않는 자를 치십시오."',
   h:['헌제를 허현으로 맞는다','명성 +30 · 조정을 쥔다 · 관직 대장군',()=>{PL.prestige+=30;SC.courtHolder='caocao';ME.office.title='대장군';ME.title='대장군';updTop._me=null}],
