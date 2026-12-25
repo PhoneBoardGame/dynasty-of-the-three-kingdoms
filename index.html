@@ -179,6 +179,10 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
 @media (max-width:720px){body.bk #rbtns{display:none}#rbtns{position:fixed;top:54px;right:46px;flex-direction:column}.rbtn{width:32px;height:32px}#tutBox{max-width:200px;font-size:11.5px;padding:7px 9px}#tutBox .tg{font-size:13px}}
 
 .rmap{position:relative;margin:0 auto}.rnode{position:absolute;width:54px;text-align:center;cursor:pointer;font-size:11px;line-height:1.2}.rnode b{display:block;white-space:nowrap}.rnode small{display:block;font-size:10px;font-weight:700}.rnode.center{width:68px;cursor:default}.rnode.center b{font-size:13px}.rnode:hover b{color:#9e2f25}
+
+.mghost{position:fixed;background:var(--paper);border:2px solid var(--gold3);border-radius:8px;box-shadow:0 6px 18px #0009;padding:16px 18px;box-sizing:border-box;pointer-events:none;opacity:.96;overflow:hidden}.mghost b{font-family:'Noto Serif KR',serif;color:#7a2a1a;font-size:18px;opacity:.55}
+.mghost.mcount{width:auto;height:auto;padding:2px 8px;font-size:12px;font-weight:700;color:#7a2a1a;background:#f3e5c4;border-width:1px;opacity:1}
+#modal{isolation:isolate}#modalBox{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -1749,8 +1753,11 @@ function updTop(){if(PL){if(updTop._g!=null&&PL.gold-updTop._g>=5)sfx('coin');up
  $('#stat').innerHTML=s}
 
 // ================= UI =================
-function showEvent(title,text,opts){if(G.modalOpen&&$('#modal').classList.contains('open')){(G.mq=G.mq||[]).push([title,text,opts]);return}sfx(/세상을 떠나다/.test(title)?'death':'event');G.play=false;G.modalOpen=true;updTop();const box=$('#modalBox');box.innerHTML=josa(`<h2 class="serif">${title}</h2><p>${text}</p>`+opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}${o.s?`<small>${o.s}</small>`:''}</button>`).join(''));
- $('#modal').classList.add('open');box.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('#modal').classList.remove('open');G.modalOpen=false;opts[+b.dataset.i].f();updTop();dirty=true;if(UI.cur)UI.refresh();news(`[${title}] ${opts[+b.dataset.i].t}`);if(G.mq&&G.mq.length&&!G.modalOpen){const n=G.mq.shift();setTimeout(()=>showEvent(...n),120)}}}
+function showEvent(title,text,opts){if(G.modalOpen&&$('#modal').classList.contains('open')){(G.mq=G.mq||[]).push([title,text,opts]);modalStack();return}sfx(/세상을 떠나다/.test(title)?'death':'event');G.play=false;G.modalOpen=true;updTop();const box=$('#modalBox');box.innerHTML=josa(`<h2 class="serif">${title}</h2><p>${text}</p>`+opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}${o.s?`<small>${o.s}</small>`:''}</button>`).join(''));
+ $('#modal').classList.add('open');requestAnimationFrame(modalStack);box.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('#modal').classList.remove('open');G.modalOpen=false;opts[+b.dataset.i].f();updTop();dirty=true;if(UI.cur)UI.refresh();news(`[${title}] ${opts[+b.dataset.i].t}`);if(G.mq&&G.mq.length&&!G.modalOpen){const n=G.mq.shift();showEvent(...n)}else modalStack()}}
+function modalStack(){document.querySelectorAll('.mghost').forEach(e=>e.remove());const q=G.mq||[];if(!q.length||!$('#modal').classList.contains('open'))return;const r=$('#modalBox').getBoundingClientRect();
+ q.slice(0,4).forEach((ev,i)=>{const d=document.createElement('div');d.className='mghost';const k=i+1;d.style.cssText=`left:${r.left+k*14}px;top:${r.top-k*14}px;width:${r.width}px;height:${r.height}px;z-index:${-k}`;d.innerHTML=`<b>${josa(ev[0])}</b>`;$('#modal').appendChild(d)});
+ const c=document.createElement('div');c.className='mghost mcount';c.style.cssText=`left:${r.right-70}px;top:${r.top+8}px;z-index:5`;c.textContent=`1 / ${q.length+1}`;$('#modal').appendChild(c)}
 let _pc=0;function hashStr(s){let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
 function gearOf(c){const t=c.title||'';if(c.id==='lingdi')return'crown';if(c.king)return'king';if(c.fac==='yt')return'turban';if(c.g==='f')return'fhair';if(c.kid&&age(c)<16)return'kid';
  if(c===ME&&PL){const pa=plArmy();return pa?'helmet':ME.office?'cap':'straw'}
