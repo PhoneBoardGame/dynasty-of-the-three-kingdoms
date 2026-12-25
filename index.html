@@ -1497,7 +1497,7 @@ function draw(){
   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();
   let fc=col;if(t>0&&!isWater(c))fc=shade(col,1.02+((c.elev||0)-.3)*.12);ctx.fillStyle=rgb(fc);ctx.fill();
   if(t>0){ctx.strokeStyle=`rgba(40,30,20,${.1+.22*t})`;ctx.lineWidth=.6;ctx.stroke()}
-  if(UI.sel===c.id||(PL&&PL.travel&&PL.travel.path[PL.travel.path.length-1]===c.id)){ctx.strokeStyle='#fff6c8';ctx.lineWidth=2.2;ctx.stroke()}
+  if(UI.sel===c.id||inSelCity(c.id)||(PL&&PL.travel&&PL.travel.path[PL.travel.path.length-1]===c.id)){ctx.strokeStyle='#fff6c8';ctx.lineWidth=2.2;ctx.stroke()}
   lastVis.push([c.id,pts]);
   if(z>=1.7&&!c.fog)drawIcon(c,t);
  }
@@ -1764,6 +1764,7 @@ function setCmd(id){UI.cmdArmy=id;const a=id!=null?G.armies.find(x=>x.id===id):n
 function leftClick(x,y){if(!PL)return;hideCtx();const tk=pickToken(x,y);
  if(UI.cmdArmy!=null){const a=G.armies.find(q=>q.id===UI.cmdArmy);if(!a||!ctlArmy(a)){setCmd(null)}else{if(tk&&tk.a&&tk.a!==a&&hostile(a,tk.a)){issueOrder(a,tk.a.cell,tk.a);return}if(tk&&tk.a&&ctlArmy(tk.a)){setCmd(tk.a.id);UI.army(tk.a);return}const id=tk&&tk.me?PL.loc:pickCell(x,y);if(id!=null){issueOrder(a,id,null);return}}}
  if(tk&&tk.a&&ctlArmy(tk.a)){setCmd(tk.a.id);UI.army(tk.a);return}if(tk&&tk.a){UI.facSel=tk.a.fac==='yt'?'yt':'han';UI.last.realm=null;UI.armySel=tk.a.id;if($('#book').classList.contains('open')&&UI.tab==='realm'){UI.stack=[];UI.cur=null;UI.faction()}else if($('#book').classList.contains('open')&&UI.tab==='army'){UI.stack=[];UI.cur=null;UI.armyTab()}hidePop();hideHov();if(!(UI.tab==='realm'&&$('#book').classList.contains('open'))){UI.stack=[];UI.cur=null;UI.army(tk.a)}return}const id=tk&&tk.me?PL.loc:pickCell(x,y);if(id==null){hidePop();return}UI.sel=id;dirty=true;UI.placeSel=id;UI.facSel=UI.facOfCell(id);UI.last.realm=null;hidePop();hideHov();UI.stack=[];UI.cur=null;UI.place(id)}
+function inSelCity(id){if(UI.sel==null)return false;if(UI._scK!==UI.sel){UI._scK=UI.sel;UI._sc=new Set();const c0=cells[UI.sel];const t0=c0&&c0.town!=null?towns[c0.town]:null;if(t0&&t0.dist)for(const t of towns)if(t.dist&&t.base===t0.base)UI._sc.add(t.cell)}return UI._sc.has(id)}
 function rightClick(x,y){const tk=pickToken(x,y);const id=tk?(tk.a?tk.a.cell:PL.loc):pickCell(x,y);if(id==null)return;UI.sel=id;dirty=true;openCtx(id,x,y,tk&&tk.a&&tk.a.fac!=='pl'?tk.a:null)}
 function cellPop(id,x,y){const c=cells[id];const g=c.gun?GUN[c.gun]:null;const t=townAt(id);const here=PL.loc===id;popAt=[id,x,y];
  let h=`<h4 class="serif">${c.name}</h4><div><span class="chip">${TER[c.terr].n}</span>${g?`<span class="chip b">${g.full}</span><span class="chip">${PROVS[g.prov].n}</span>`:''}${t&&t.port?`<span class="chip g">${t.port==='항구'?'⚓ 항구':'⛵ 나루터'}</span>`:''}${t&&t.raided>0?'<span class="chip r">약탈당함</span>':''}</div>`;
