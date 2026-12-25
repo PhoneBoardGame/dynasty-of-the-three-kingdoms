@@ -87,7 +87,7 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
 #startBox{max-width:640px;width:100%;color:var(--paper)}
 #startBox h1{font-family:"Noto Serif KR",serif;font-size:36px;margin:10px 0 0;letter-spacing:.08em;color:#f0d9a0}
 #startBox .sub{color:#c9b68e;font-size:13px;margin-bottom:18px}
-.hrow{display:flex;gap:8px;flex-wrap:wrap}.card{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap;background:#f3ead70f;border:1px solid #b9a57e66;border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--paper);text-align:center}.card.sc{width:112px;padding:7px 4px}.card.ch{width:72px;padding:6px 2px;white-space:normal;line-height:1.2}.card.ch b{font-size:13.5px}.card.sel{border-color:#f0d9a0;background:#f0d9a022}.card.off{opacity:.4;cursor:not-allowed}.card b{font-size:15px}.card .yr{font-size:12px;color:#c9b68e}.card .chip{font-size:11px;color:#3a2b1a}
+.hrow{display:flex;gap:8px;flex-wrap:wrap}.card.ch.tutc{position:relative;border-color:#e0b850;box-shadow:0 0 0 2px #e0b850,0 0 14px rgba(224,184,80,.55)}.card.ch.dim{opacity:.45}.card .tbadge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#e0b850;color:#2a1a10;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap}.card.sc.tuts b::after{content:' 📘';font-size:12px}.card{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap;background:#f3ead70f;border:1px solid #b9a57e66;border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--paper);text-align:center}.card.sc{width:112px;padding:7px 4px}.card.ch{width:72px;padding:6px 2px;white-space:normal;line-height:1.2}.card.ch b{font-size:13.5px}.card.sel{border-color:#f0d9a0;background:#f0d9a022}.card.off{opacity:.4;cursor:not-allowed}.card b{font-size:15px}.card .yr{font-size:12px;color:#c9b68e}.card .chip{font-size:11px;color:#3a2b1a}
 .pdesc{font-size:13px;color:#d8c9a8;line-height:1.6;margin:6px 2px 4px;min-height:20px}.optbtn{margin-top:12px;background:#f3ead70f!important;color:var(--paper)!important;border-color:#b9a57e66!important}.tog.dis{opacity:.45}
 .pick{display:flex;gap:12px;align-items:center;background:#f3ead70f;border:1px solid #b9a57e66;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
 .pick.sel{border-color:#f0d9a0;background:#f0d9a022}
@@ -159,7 +159,7 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
 #modalBox{border:2px solid var(--gold3);border-radius:8px;box-shadow:0 0 0 4px #1a1510,0 0 0 5px var(--gold3),0 14px 40px #000}
 #modalBox h2{font-family:"Noto Serif KR",serif;color:#7a2a1f;border-bottom:1px solid var(--line);padding-bottom:6px}
 
-#rbtns{display:inline-flex;gap:4px;margin-right:2px}.rbtn{position:relative;width:36px;height:36px;border-radius:6px;border:1px solid var(--gold3);background:linear-gradient(180deg,#2a3240,#171c25);color:var(--ptxt);font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:inset 0 1px 0 #ffffff14,0 2px 6px #000a}.rbtn:hover{border-color:var(--gold)}.rbtn .ic{width:22px;height:22px}.rdot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#e0442f;box-shadow:0 0 0 1.5px #171c25}
+#rbtns{display:inline-flex;gap:4px;margin-left:2px}.rbtn{position:relative;width:36px;height:36px;border-radius:6px;border:1px solid var(--gold3);background:linear-gradient(180deg,#2a3240,#171c25);color:var(--ptxt);font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:inset 0 1px 0 #ffffff14,0 2px 6px #000a}.rbtn:hover{border-color:var(--gold)}.rbtn .ic{width:22px;height:22px}.rdot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#e0442f;box-shadow:0 0 0 1.5px #171c25}
 #rtip{position:fixed;z-index:60;display:none;align-items:flex-start;gap:8px;background:#1b1f27;color:#eadfc6;border:1px solid var(--gold3);border-radius:6px;padding:7px 9px;font-size:12.5px;line-height:1.45;box-shadow:0 4px 14px #000a}
 #rtip .rti{flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--gold);background:#2d3442;color:#f0d38a;font:italic 700 12px Georgia,serif;cursor:pointer;padding:0;line-height:18px}#rtip .rti:hover{background:var(--gold3);color:#1b1f27}
 .trc{cursor:help}
@@ -215,7 +215,7 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
    <div class="tog" data-tip="타일에 마우스를 올린 뒤 정보가 뜨기까지 걸리는 시간"><div><b>정보 표시 지연 · <span id="sHovVal">0.2초</span></b></div><input type="range" id="sHov" min="0" max="1500" step="50" value="200" style="width:140px"></div>
    <div class="tog" data-tip="마우스를 올렸을 때 타일 코드·칸 번호·좌표도 함께 보인다"><div><b>디버그 모드</b></div><div class="sw" id="swDbg"></div></div>
   </div>
-  <div style="display:flex;gap:8px;align-items:stretch;margin-top:10px"><button class="btn prim" style="flex:1;font-size:17px;padding:12px" id="bStart">시작하기</button><div class="tog" style="margin:0;padding:8px 12px" data-tip="켜면 튜토리얼 시나리오만 보인다"><b style="margin-right:8px">튜토리얼</b><div class="sw" id="swTut"></div></div></div>
+  <div style="display:flex;gap:8px;align-items:stretch;margin-top:10px"><button class="btn prim" style="flex:1;font-size:17px;padding:12px" id="bStart">시작하기</button><div class="tog" style="margin:0;padding:8px 12px"><b style="margin-right:8px">튜토리얼</b><div class="sw" id="swTut"></div></div></div>
 </div></div>
 <script>
 'use strict';
@@ -1817,7 +1817,7 @@ function updTop(){if(PL){if(updTop._g!=null&&PL.gold-updTop._g>=5)sfx('coin');up
  $('#cRose').setAttribute('transform',`rotate(${cam.rot*180/Math.PI})`);
  if(!PL)return;{const pa=plArmy();const sal=ME.office&&!myKey()?ME.office.salary:0,cd=myKey()?courtDue(myKey()):0,fi=fiefIncome(),hu=PL.mansion==null?0:home().lv*5-(hasRoom('창고')?15:0),wage=Math.round(PL.servants.reduce((s,k)=>s+SERV[k].w,0)*(1-pk('wage'))),up=pa&&!ME.office?Math.round(pa.troops/120*(1-pk('upk'))):0,pg=pk('gold'),mk=myKey(),li=mk?landIncome(mk):0,ov=mk?overBy(mk):0,bu=bldUpkeep(),gd=sal-wage-up+pg+li-cd+fi-hu-bu,pd=PL.decor.reduce((s,i)=>s+(i.pr||0),0)+pk('pres')-ov+(hasRoom('정원')?1:0);const sg=v=>(v>=0?'+':'')+v;
  const hd=(ME.office?1:0)+pk('house')+(hasRoom('사당')?1:0);const dl=v=>`<small class="dlt ${v<0?'neg':''}">(${sg(v)})</small>`;
- $('#res').innerHTML=`<span id="rbtns"><button class="rbtn" data-tip="목표" onclick="UI.goals()">🪧${PL.goal&&gpts(PL.goal)>0?'<i class="rdot"></i>':''}</button><button class="rbtn" data-tip="백과사전" onclick="UI.enc()">📖</button></span><span class="ico" ${tip(`금 ${Math.floor(PL.gold)}\n매달\t${sg(gd)}\n녹봉\t+${sal}${mk?`\n영지 수입 (직할 ${facDirect(mk).length}군 · 위임 공납 ${facVassal(mk).length}군)\t+${li}${ov?`\n  한계 초과 −${Math.min(60,ov*10)}%\t`:''}`:''}${cd?`\n조정 상납\t-${cd}`:''}${fi?`\n내 봉지 수입\t+${fi}`:''}${hu?`\n자택 유지비${hasRoom('창고')?'·창고':''}\t${hu>0?'-':'+'}${Math.abs(hu)}`:''}${bu?`\n건물 유지비\t-${bu}`:''}${debtTotal()?`\n빚 (이자 포함)\t${debtTotal()}`:''}\n수행인 급료\t-${wage}\n군세 유지비\t-${up}${pg?`\n목표 이점\t+${pg}`:''}`)}>💰 ${Math.floor(PL.gold)} ${dl(gd)}</span><span class="ico" ${tip(`명성 ${PL.prestige}\n매달\t${sg(pd)}\n장식품\t+${pd+ov}${ov?`\n영지 한계 초과\t-${ov}`:''}`)}>⭐ ${PL.prestige} ${dl(pd)}</span><span class="ico" ${tip(`가문 명성 ${PL.house||0}\n집안에 쌓여 대대로 이어진다\n매달\t${sg(hd)}\n관직에 있음\t+${hd}\n관직을 얻을 때\t+10\n전투에서 이길 때\t+2`)}>🏯 ${PL.house||0} ${dl(hd)}</span>`}
+ $('#res').innerHTML=`<span class="ico" ${tip(`금 ${Math.floor(PL.gold)}\n매달\t${sg(gd)}\n녹봉\t+${sal}${mk?`\n영지 수입 (직할 ${facDirect(mk).length}군 · 위임 공납 ${facVassal(mk).length}군)\t+${li}${ov?`\n  한계 초과 −${Math.min(60,ov*10)}%\t`:''}`:''}${cd?`\n조정 상납\t-${cd}`:''}${fi?`\n내 봉지 수입\t+${fi}`:''}${hu?`\n자택 유지비${hasRoom('창고')?'·창고':''}\t${hu>0?'-':'+'}${Math.abs(hu)}`:''}${bu?`\n건물 유지비\t-${bu}`:''}${debtTotal()?`\n빚 (이자 포함)\t${debtTotal()}`:''}\n수행인 급료\t-${wage}\n군세 유지비\t-${up}${pg?`\n목표 이점\t+${pg}`:''}`)}>💰 ${Math.floor(PL.gold)} ${dl(gd)}</span><span class="ico" ${tip(`명성 ${PL.prestige}\n매달\t${sg(pd)}\n장식품\t+${pd+ov}${ov?`\n영지 한계 초과\t-${ov}`:''}`)}>⭐ ${PL.prestige} ${dl(pd)}</span><span class="ico" ${tip(`가문 명성 ${PL.house||0}\n집안에 쌓여 대대로 이어진다\n매달\t${sg(hd)}\n관직에 있음\t+${hd}\n관직을 얻을 때\t+10\n전투에서 이길 때\t+2`)}>🏯 ${PL.house||0} ${dl(hd)}</span><span id="rbtns"><button class="rbtn" data-tip="목표" onclick="UI.goals()">🪧${PL.goal&&gpts(PL.goal)>0?'<i class="rdot"></i>':''}</button><button class="rbtn" data-tip="백과사전" onclick="UI.enc()">📖</button></span>`}
  if(updTop._me!==ME.id+'|'+(ME.title||'')){updTop._me=ME.id+'|'+(ME.title||'');$('#medal').innerHTML=face(ME,98);$('#meName').innerHTML=`${ME.name}<small>${ME.title||''}</small>`}
  const pa=plArmy();const wx=weatherAt(cells[PL.loc]);let s=`${cells[PL.loc].name} · ${isWater(cells[PL.loc])?'배':MODE_N[plMode()]} · ${wx.i} ${wx.n}`;if(PL.horse&&PL.ride&&!pa)s+=` · 🐎 ${Math.round(PL.horse.sta)}`;
  if(pa)s+=`<br>⚑ ${fmtN(pa.troops)}명 · 사기 ${Math.round(pa.morale*100)}%${pa.battle?` · <b style="color:#9e2f25">전투 중</b> <button class="btn small" onclick="plRetreat()">후퇴</button>`:''}`;
@@ -1843,34 +1843,117 @@ let _pc=0;function hashStr(s){let h=2166136261;for(const ch of String(s))h=Math.
 function gearOf(c){const t=c.title||'';if(c.id==='lingdi')return'crown';if(c.king)return'king';if(c.fac==='yt')return'turban';if(c.g==='f')return'fhair';if(c.kid&&age(c)<16)return'kid';
  if(c===ME&&PL){const pa=plArmy();return pa?'helmet':ME.office?'cap':'straw'}
  if(/장군|중랑장|교위|도위|무인|협객|무사|하비승/.test(t))return'helmet';if(c.office||c.govOf||/태수|국상|윤|관리|자사|명사|유생|대장군/.test(t))return'cap';return'topknot'}
-function portrait(c,sz){const r=mulberry32(hashStr(c.id));const id='pc'+(_pc++);const gear=gearOf(c);const f=c.g==='f';const a=age(c);const ink='#2a1a10';
- const robe={crown:'#7a1f1a',king:'#5a2d6b',cap:'#2f3f5f',helmet:c===ME?'#2f5f8f':'#5a4630',turban:'#9a7a1e',fhair:'#8a5a7a',kid:'#5f7a4a',straw:'#6b5a44',topknot:'#6b5a44'}[gear];
- const skin=['#ecd6b4','#e6caa2','#e9d0aa'][Math.floor(r()*3)];const fw=9+r()*1.8;const beardC=a>45?'#8a8a86':ink;const T=k=>hasTraitSafe(c,k);
+const LOOK={
+ liubei:{skin:'#efd7b0',face:'oval',eye:'gentle',brow:'arch',beard:'goatee',robe:'#3f6b4a',trim:'#c9a85f'},
+ caocao:{skin:'#e4c8a0',face:'lean',eye:'sharp',brow:'raised',beard:'thin',robe:'#2b2b3a',trim:'#b8892f',mole:1},
+ yuanshao:{skin:'#f1dcbc',face:'round',eye:'line',brow:'arch',beard:'full',robe:'#8a6a2a',trim:'#e0c070',jewel:1},
+ yuanshu:{skin:'#efd6b0',face:'round',eye:'narrow',brow:'thin',beard:'mustache',robe:'#9a7a1e',trim:'#e0c070',jewel:1},
+ sunjian:{skin:'#d9b48a',face:'square',eye:'fierce',brow:'thick',beard:'full',robe:'#7a2a22',trim:'#d9a51e',hat:'redwrap'},
+ sunce:{skin:'#e0bc90',face:'square',eye:'sharp',brow:'thick',beard:'stubble',robe:'#8a2f22',trim:'#d9a51e',hat:'redwrap'},
+ sunquan:{skin:'#e4c49a',face:'square',eye:'big',eyeC:'#2f7a6a',brow:'thick',beard:'full',beardC:'#5a3a6a',robe:'#2f5a5a',trim:'#c9a85f'},
+ lvbu:{skin:'#e2c29a',face:'lean',eye:'sharp',brow:'angry',beard:'mustache',robe:'#8a2a1a',hat:'feather'},
+ dongzhuo:{skin:'#d6b088',face:'fat',eye:'dot',brow:'thick',beard:'wild',robe:'#3a2a4a',trim:'#b8892f',jewel:1},
+ zhouyu:{skin:'#f3dfc0',face:'oval',eye:'phoenix',brow:'arch',beard:'none',robe:'#4a6f9a',trim:'#e8e0c8',hat:'jadepin'},
+ zhugeliang:{skin:'#f0dab6',face:'long',eye:'gentle',brow:'thin',beard:'three',robe:'#e3dccb',trim:'#2a2a2a',hat:'lunjin',fan:1},
+ guanyu:{skin:'#b5523a',face:'long',eye:'phoenix',brow:'silk',beard:'long',robe:'#2f6a3f',trim:'#c9a85f',hat:'greenhood'},
+ zhangfei:{skin:'#b8875e',face:'round',eye:'fierce',brow:'angry',beard:'wild',robe:'#26262a',trim:'#8a8a86'},
+ zhaoyun:{skin:'#efd8b4',face:'oval',eye:'sharp',brow:'arch',beard:'none',robe:'#cfd2d4',hat:'silver'},
+ xiahoudun:{skin:'#d7b48c',face:'square',eye:'fierce',brow:'angry',beard:'full',robe:'#3a4a5a',patch:1},
+ xiahouyuan:{skin:'#dcb88e',face:'lean',eye:'sharp',brow:'thick',beard:'goatee',robe:'#4a5a3a'},
+ caoren:{skin:'#dab690',face:'square',eye:'line',brow:'thick',beard:'full',robe:'#3a3a4a'},
+ zhangliao:{skin:'#dcbc94',face:'lean',eye:'sharp',brow:'angry',beard:'goatee',robe:'#4a3a5a'},
+ gaoshun:{skin:'#d4b08a',face:'square',eye:'line',brow:'thick',beard:'short',robe:'#5a3a2a'},
+ machao:{skin:'#f0d8b4',face:'oval',eye:'sharp',brow:'raised',beard:'none',robe:'#e6e2d6',hat:'lion'},
+ huangzhong:{skin:'#e0c098',face:'long',eye:'narrow',brow:'thick',beard:'long',beardC:'#e8e6e0',robe:'#6a5a2a',wrinkle:1},
+ simayi:{skin:'#e6cba4',face:'lean',eye:'narrow',brow:'raised',beard:'three',robe:'#2a3a3a',trim:'#8a8a86'},
+ zhangjiao:{skin:'#d8b88e',face:'long',eye:'narrow',brow:'thin',beard:'three',beardC:'#6a6a66',robe:'#b8961e',wrinkle:1},
+ xunyu:{skin:'#f1dcbc',face:'oval',eye:'gentle',brow:'thin',beard:'thin',robe:'#3a4a6a',trim:'#d8d2c0'},
+ gongsunzan:{skin:'#ecd2ac',face:'lean',eye:'sharp',brow:'arch',beard:'mustache',robe:'#e8e4da',trim:'#7a7a74'},
+ liubiao:{skin:'#ecd4ae',face:'round',eye:'gentle',brow:'thin',beard:'full',beardC:'#8a8a86',robe:'#5a4a6a'},
+ liuzhang:{skin:'#eed6b2',face:'round',eye:'dot',brow:'thin',beard:'mustache',robe:'#6a5a8a'},
+ machao_:{},
+ diaochan:{skin:'#f6e2c8',eye:'phoenix',brow:'thin',robe:'#b04a5a',lips:'#c0504d'},
+ sunshangxiang:{skin:'#f2dcbc',eye:'sharp',brow:'arch',robe:'#9a2f2a',lips:'#b04a3a'},
+ jianyong:{skin:'#e4c8a0',face:'round',eye:'gentle',brow:'raised',beard:'mustache',robe:'#6b5a44'},
+ mizhu:{skin:'#efd6b0',face:'round',eye:'line',brow:'arch',beard:'goatee',robe:'#7a5a2a',jewel:1},
+ chengong:{skin:'#e4c8a0',face:'long',eye:'narrow',brow:'thin',beard:'thin',robe:'#3a4a4a'},
+ huaxiong:{skin:'#c99a70',face:'fat',eye:'fierce',brow:'thick',beard:'wild',robe:'#4a2a1a'},
+ liru:{skin:'#e0c49c',face:'lean',eye:'narrow',brow:'raised',beard:'thin',robe:'#2a2a2a'}
+};
+function portrait(c,sz){const r=mulberry32(hashStr(c.id));const id='pc'+(_pc++);let gear=gearOf(c);const f=c.g==='f';const a=age(c);const ink='#2a1a10';const T=k=>hasTraitSafe(c,k);
+ const L=LOOK[c.id]||{};const pick=(arr)=>arr[Math.floor(r()*arr.length)];
+ if(L.hat&&!['crown','king'].includes(gear)&&!(c.kid&&a<16))gear=L.hat;
+ const robe0={crown:'#7a1f1a',king:'#5a2d6b',cap:'#2f3f5f',helmet:c===ME?'#2f5f8f':'#5a4630',turban:'#9a7a1e',fhair:'#8a5a7a',kid:'#5f7a4a',straw:'#6b5a44',topknot:'#6b5a44'}[gear]||'#5a4630';
+ const robeR=pick(['#2f3f5f','#5a4630','#3f5a3f','#5a3a3a','#4a4a5a','#6b5a44','#3a5050','#5f4a6a']);
+ const robe=L.robe&&!['crown','king'].includes(gearOf(c))?L.robe:(gear==='cap'||gear==='topknot'||gear==='helmet')&&!LOOK[c.id]?robeR:robe0;
+ const trim=L.trim||pick(['#efe3c6','#c9a85f','#d9c8a3','#8a8a86']);
+ const skin=L.skin||pick(['#ecd6b4','#e6caa2','#e9d0aa','#dfc095','#f0dcbc','#d8b48a']);
+ const face=L.face||(f?'oval':pick(['oval','oval','round','long','square','lean']));
+ let fw=(9+r()*1.8);if(face==='round')fw+=1.2;if(face==='fat')fw+=2.6;if(face==='long'||face==='lean')fw-=.8;if(f)fw-=.4;
+ const eye=L.eye||(f?pick(['phoenix','gentle','line']):pick(['line','line','gentle','narrow','sharp','dot','big']));
+ const brow=L.brow||(f?'thin':pick(['arch','arch','thick','thin','raised','angry']));
+ const beard=f||(c.kid&&a<16)||a<18?'none':L.beard||(a<22?pick(['none','none','stubble']):pick(['mustache','goatee','full','short','thin','none','stubble','full']));
+ const beardC=L.beardC||(a>58?'#d8d6d0':a>45?'#8a8a86':ink);
  let g=`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}"><defs><clipPath id="${id}"><circle cx="32" cy="32" r="30.5"/></clipPath></defs><circle cx="32" cy="32" r="31" fill="#efe3c6"/><g clip-path="url(#${id})"><circle cx="${40+r()*8}" cy="${18+r()*8}" r="${14+r()*6}" fill="#d9c8a3" opacity=".55"/>`;
- g+=`<path d="M6 68 Q10 47 32 45 Q54 47 58 68Z" fill="${robe}" stroke="${ink}" stroke-width="1.2"/><path d="M25 46 L32 57 L39 46" fill="none" stroke="#efe3c6" stroke-width="2"/>`;
- if(gear==='helmet')g+=`<path d="M10 54 Q16 46 24 46 M54 54 Q48 46 40 46" stroke="#8a8a86" stroke-width="3" fill="none"/>`;
+ g+=`<path d="M6 68 Q10 47 32 45 Q54 47 58 68Z" fill="${robe}" stroke="${ink}" stroke-width="1.2"/><path d="M25 46 L32 57 L39 46" fill="none" stroke="${trim}" stroke-width="2"/>`;
+ if(gear==='helmet'||gear==='silver'||gear==='lion'||gear==='feather')g+=`<path d="M10 54 Q16 46 24 46 M54 54 Q48 46 40 46" stroke="${gear==='lion'?'#c9a24a':'#8a8a86'}" stroke-width="3" fill="none"/>`;
+ if(L.jewel)g+=`<circle cx="32" cy="58" r="2" fill="#5fa07a" stroke="${ink}" stroke-width=".6"/>`;
  g+=`<rect x="28" y="38" width="8" height="9" fill="${skin}"/>`;
  const big=T('대이')?1.6:1;g+=`<ellipse cx="${32-fw-1}" cy="31" rx="${2*big}" ry="${3.2*big}" fill="${skin}" stroke="${ink}" stroke-width=".9"/><ellipse cx="${32+fw+1}" cy="31" rx="${2*big}" ry="${3.2*big}" fill="${skin}" stroke="${ink}" stroke-width=".9"/>`;
- g+=`<ellipse cx="32" cy="30" rx="${fw}" ry="11.5" fill="${skin}" stroke="${ink}" stroke-width="1.2"/>`;
- const bw=1.2+r()*1.2,by=26+r()*1;g+=`<path d="M25.5 ${by} q2.5 -${1+r()} 5 0 M33.5 ${by} q2.5 -${1+r()} 5 0" stroke="${ink}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
- if(T('표두환안'))g+=`<circle cx="28.5" cy="29.5" r="1.9" fill="#fff" stroke="${ink}"/><circle cx="35.5" cy="29.5" r="1.9" fill="#fff" stroke="${ink}"/><circle cx="28.5" cy="29.5" r=".8" fill="${ink}"/><circle cx="35.5" cy="29.5" r=".8" fill="${ink}"/>`;
- else g+=`<path d="M27 29.5 h3.2 M33.8 29.5 h3.2" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>`;
+ if(f)g+=`<circle cx="${32-fw-1}" cy="35" r="1" fill="#c9a24a"/><circle cx="${32+fw+1}" cy="35" r="1" fill="#c9a24a"/>`;
+ const fs=`fill="${skin}" stroke="${ink}" stroke-width="1.2"`;
+ if(face==='square')g+=`<path d="M${32-fw} 24 Q${32-fw} 18.5 32 18.5 Q${32+fw} 18.5 ${32+fw} 24 L${32+fw} 34 Q${32+fw-1} 41.5 32 41.5 Q${32-fw+1} 41.5 ${32-fw} 34Z" ${fs}/>`;
+ else if(face==='lean')g+=`<path d="M${32-fw} 28 Q${32-fw} 18.5 32 18.5 Q${32+fw} 18.5 ${32+fw} 28 Q${32+fw} 37 32 42.5 Q${32-fw} 37 ${32-fw} 28Z" ${fs}/>`;
+ else g+=`<ellipse cx="32" cy="${face==='long'?30.5:30}" rx="${fw}" ry="${face==='long'?12.5:face==='fat'?11.8:11.5}" ${fs}/>`;
+ if(face==='fat')g+=`<path d="M${32-fw+2} 36 q3 3 6 2.5 M${32+fw-2} 36 q-3 3 -6 2.5" stroke="${ink}" stroke-width=".6" fill="none" opacity=".6"/>`;
+ if(L.wrinkle||a>=60)g+=`<path d="M27 22.5 q5 -1.2 10 0 M28 24 q4 -.8 8 0" stroke="${ink}" stroke-width=".5" fill="none" opacity=".55"/>`;
+ // brows
+ const bw={thick:2.4,silk:2.6,thin:.9,angry:1.9,raised:1.3,arch:1.5}[brow]||1.5;const by=26+r()*.8;
+ const B={arch:`M25.5 ${by} q2.5 -1.6 5 0 M33.5 ${by} q2.5 -1.6 5 0`,thick:`M25 ${by} q2.8 -1.4 5.6 -.2 M33.4 ${by-.2} q2.8 -1.2 5.6 .2`,thin:`M25.8 ${by} q2.4 -1.2 4.6 0 M33.6 ${by} q2.4 -1.2 4.6 0`,
+  angry:`M25 ${by-1.4} L30.6 ${by+.6} M33.4 ${by+.6} L39 ${by-1.4}`,raised:`M25.6 ${by+.4} q2 -2.4 4.8 -1.4 M33.6 ${by-1} q2.8 -1 4.8 1.4`,silk:`M24.8 ${by+.2} q1.5 -2 3 -.8 q1.5 -1 3 .2 M33.2 ${by+.2} q1.5 -1.2 3 -.2 q1.5 -1.2 3 .8`}[brow]||'';
+ g+=`<path d="${B}" stroke="${ink}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
+ // eyes
+ const ec=L.eyeC||ink;const ey=29.5;
+ if(T('표두환안')||eye==='fierce')g+=`<circle cx="28.5" cy="${ey}" r="1.9" fill="#fff" stroke="${ink}"/><circle cx="35.5" cy="${ey}" r="1.9" fill="#fff" stroke="${ink}"/><circle cx="28.5" cy="${ey}" r=".8" fill="${ec}"/><circle cx="35.5" cy="${ey}" r=".8" fill="${ec}"/>`;
+ else if(eye==='big')g+=`<ellipse cx="28.5" cy="${ey}" rx="1.8" ry="1.3" fill="#fff" stroke="${ink}" stroke-width=".8"/><ellipse cx="35.5" cy="${ey}" rx="1.8" ry="1.3" fill="#fff" stroke="${ink}" stroke-width=".8"/><circle cx="28.6" cy="${ey}" r=".9" fill="${ec}"/><circle cx="35.4" cy="${ey}" r=".9" fill="${ec}"/>`;
+ else if(eye==='dot')g+=`<circle cx="28.6" cy="${ey}" r=".95" fill="${ink}"/><circle cx="35.4" cy="${ey}" r=".95" fill="${ink}"/>`;
+ else if(eye==='gentle')g+=`<path d="M26.8 ${ey+.3} q1.8 -1.5 3.6 0 M33.6 ${ey+.3} q1.8 -1.5 3.6 0" stroke="${ink}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+ else if(eye==='sharp')g+=`<path d="M26.6 ${ey-.6} L30.4 ${ey+.4} M33.6 ${ey+.4} L37.4 ${ey-.6}" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><circle cx="29.2" cy="${ey+.2}" r=".5" fill="${ink}"/><circle cx="34.8" cy="${ey+.2}" r=".5" fill="${ink}"/>`;
+ else if(eye==='narrow')g+=`<path d="M26.8 ${ey} h3.6 M33.6 ${ey} h3.6" stroke="${ink}" stroke-width=".9" stroke-linecap="round"/>`;
+ else if(eye==='phoenix')g+=`<path d="M26.4 ${ey+.4} q2 -.9 4 -.2 l.7 -.9 M37.6 ${ey+.4} q-2 -.9 -4 -.2 l-.7 -.9" stroke="${ink}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+ else g+=`<path d="M27 ${ey} h3.2 M33.8 ${ey} h3.2" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>`;
+ if(L.patch)g+=`<ellipse cx="28.5" cy="${ey}" rx="2.8" ry="2.4" fill="${ink}"/><path d="M${32-fw} 25 L26 28 M31 28 L${32+fw} 23" stroke="${ink}" stroke-width=".9"/>`;
  g+=`<path d="M32 30 q1.2 3 -.4 4" stroke="${ink}" stroke-width=".8" fill="none"/>`;
- if(!f&&!(c.kid&&a<16)&&a>=20){if(T('미염'))g+=`<path d="M25 34 Q32 62 39 34 Q36 39 32 39 Q28 39 25 34Z" fill="${beardC}" opacity=".9"/><path d="M29 40 q1 10 0 16 M32 40 q0 12 0 18 M35 40 q-1 10 0 16" stroke="#5a4a3a" stroke-width=".6" fill="none"/>`;
-  else if(T('표두환안'))g+=`<path d="M22.5 30 Q32 47 41.5 30 Q39 39 32 40 Q25 39 22.5 30Z" fill="${beardC}" opacity=".85"/><path d="M24 34 l-2 2 M26 38 l-2 3 M38 38 l2 3 M40 34 l2 2" stroke="${ink}" stroke-width="1"/>`;
-  else{g+=`<path d="M28.5 35 q3.5 -1.6 7 0" stroke="${beardC}" stroke-width="1.4" fill="none"/>`;if(a>=26)g+=`<path d="M30.5 38 q1.5 ${5+r()*4} 3 0" fill="${beardC}" stroke="${beardC}" stroke-width=".8"/>`}}
- else g+=`<path d="M30 36.5 q2 1 4 0" stroke="#9a4a3a" stroke-width="1" fill="none"/>`;
+ if(L.mole)g+=`<circle cx="36.5" cy="33.5" r=".6" fill="${ink}"/>`;
+ // beard
+ if(T('미염')&&beard!=='none'||beard==='long')g+=`<path d="M25 34 Q32 62 39 34 Q36 39 32 39 Q28 39 25 34Z" fill="${beardC}" opacity=".9"/><path d="M29 40 q1 10 0 16 M32 40 q0 12 0 18 M35 40 q-1 10 0 16" stroke="#5a4a3a" stroke-width=".6" fill="none"/><path d="M28 35 q4 -2 8 0" stroke="${beardC}" stroke-width="1.6" fill="none"/>`;
+ else if(beard==='wild')g+=`<path d="M22.5 30 Q32 49 41.5 30 Q39 39 32 40 Q25 39 22.5 30Z" fill="${beardC}" opacity=".88"/><path d="M24 34 l-2 2 M26 38 l-2 3 M38 38 l2 3 M40 34 l2 2 M30 44 l-1 3 M34 44 l1 3" stroke="${ink}" stroke-width="1"/>`;
+ else if(beard==='full')g+=`<path d="M23.5 31 Q24 43 32 44 Q40 43 40.5 31 Q38 38 32 38.5 Q26 38 23.5 31Z" fill="${beardC}" opacity=".85"/><path d="M28.4 35 q3.6 -1.8 7.2 0" stroke="${beardC}" stroke-width="1.5" fill="none"/>`;
+ else if(beard==='three')g+=`<path d="M28.5 35 q-1.5 2 -2 4 M35.5 35 q1.5 2 2 4" stroke="${beardC}" stroke-width="1" fill="none"/><path d="M32 38 q-.6 7 .2 13" stroke="${beardC}" stroke-width="1.4" fill="none"/>`;
+ else if(beard==='stubble')g+=`<path d="M25 35 Q32 44 39 35" stroke="${beardC}" stroke-width="2.4" fill="none" opacity=".18"/>`;
+ else if(beard!=='none'){if(beard!=='goatee'||true)g+=`<path d="M28.5 35 q3.5 -1.6 7 0" stroke="${beardC}" stroke-width="${beard==='thin'?.9:1.4}" fill="none"/>`;
+  if(beard==='goatee'||beard==='short')g+=`<path d="M30.5 38 q1.5 ${beard==='short'?4:6+r()*3} 3 0" fill="${beardC}" stroke="${beardC}" stroke-width=".8"/>`;
+  if(beard==='thin')g+=`<path d="M32 38.5 q-.4 4 .2 7" stroke="${beardC}" stroke-width=".9" fill="none"/>`}
+ if(beard==='none'||beard==='stubble'||beard==='three'||beard==='thin')g+=`<path d="M30 36.8 q2 ${f?1.2:.8} 4 0" stroke="${L.lips||(f?'#b85a4a':'#9a4a3a')}" stroke-width="${f?1.2:1}" fill="none"/>`;
+ if(f)g+=`<ellipse cx="26.5" cy="33" rx="1.8" ry="1" fill="#e08a7a" opacity=".35"/><ellipse cx="37.5" cy="33" rx="1.8" ry="1" fill="#e08a7a" opacity=".35"/>`;
  if(T('상처'))g+=`<path d="M36 25 l4 6" stroke="#9e2f25" stroke-width="1.2"/>`;
  const hair=`<path d="M22 27 Q22 15 32 15 Q42 15 42 27 Q39 20 32 20 Q25 20 22 27Z" fill="${ink}"/>`;
- if(gear==='topknot')g+=hair+`<circle cx="32" cy="13" r="4.2" fill="${ink}"/><rect x="29" y="12" width="6" height="2" fill="#8a6d4a"/>`;
+ if(gear==='topknot'||gear==='jadepin')g+=hair+`<circle cx="32" cy="13" r="4.2" fill="${ink}"/>`+(gear==='jadepin'?`<path d="M25 13 L39 13" stroke="#e8f0e0" stroke-width="1.6" stroke-linecap="round"/><circle cx="39" cy="13" r="1.2" fill="#7ab09a"/>`:`<rect x="29" y="12" width="6" height="2" fill="#8a6d4a"/>`);
  else if(gear==='cap')g+=hair+`<path d="M23 21 L41 21 L39 9 L25 9Z" fill="${ink}"/><path d="M25 11 L39 11" stroke="#5a5a5a" stroke-width="1"/><path d="M23 21 L20 36 M41 21 L44 36" stroke="${ink}" stroke-width="1"/>`;
- else if(gear==='helmet')g+=`<path d="M20 28 Q20 8 32 8 Q44 8 44 28 Q38 21 32 21 Q26 21 20 28Z" fill="#7a7a74" stroke="${ink}" stroke-width="1.2"/><path d="M20 28 L18 36 M44 28 L46 36" stroke="#7a7a74" stroke-width="3"/><path d="M32 8 q-2 -5 3 -7" stroke="#9e2f25" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 17 h16" stroke="#b8892f" stroke-width="1.5"/>`;
+ else if(gear==='helmet'||gear==='silver'||gear==='feather'){const hc=gear==='silver'?'#c8ccd0':'#7a7a74';g+=`<path d="M20 28 Q20 8 32 8 Q44 8 44 28 Q38 21 32 21 Q26 21 20 28Z" fill="${hc}" stroke="${ink}" stroke-width="1.2"/><path d="M20 28 L18 36 M44 28 L46 36" stroke="${hc}" stroke-width="3"/><path d="M24 17 h16" stroke="#b8892f" stroke-width="1.5"/>`;
+  if(gear==='feather')g+=`<path d="M28 10 Q14 -4 4 6" stroke="#8a2a1a" stroke-width="2.2" fill="none"/><path d="M36 10 Q50 -4 60 6" stroke="#8a2a1a" stroke-width="2.2" fill="none"/><path d="M28 10 Q14 -4 4 6 M36 10 Q50 -4 60 6" stroke="#d9a51e" stroke-width=".7" stroke-dasharray="2 2" fill="none"/>`;
+  else g+=`<path d="M32 8 q-2 -5 3 -7" stroke="${gear==='silver'?'#e8e8e8':'#9e2f25'}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+ else if(gear==='lion')g+=`<path d="M19 29 Q19 7 32 7 Q45 7 45 29 Q38 21 32 21 Q26 21 19 29Z" fill="#c9a24a" stroke="${ink}" stroke-width="1.2"/><circle cx="27" cy="14" r="1.3" fill="${ink}"/><circle cx="37" cy="14" r="1.3" fill="${ink}"/><path d="M27 18 q5 3 10 0" stroke="${ink}" stroke-width="1" fill="none"/><path d="M19 29 L17 38 M45 29 L47 38" stroke="#c9a24a" stroke-width="3"/><path d="M32 7 q-3 -6 2 -8" stroke="#f0f0f0" stroke-width="3" fill="none"/>`;
  else if(gear==='turban')g+=hair+`<path d="M21 24 Q32 16 43 24 L43 28 Q32 21 21 28Z" fill="#d9a51e" stroke="${ink}" stroke-width=".8"/><path d="M43 25 q5 3 3 9 M43 26 q7 1 6 7" stroke="#d9a51e" stroke-width="2" fill="none"/>`;
+ else if(gear==='redwrap')g+=hair+`<path d="M21 25 Q21 13 32 13 Q43 13 43 25 Q32 19 21 25Z" fill="#a8322a" stroke="${ink}" stroke-width=".8"/><path d="M42 21 q7 2 8 10 M42 22 q4 5 3 11" stroke="#a8322a" stroke-width="2" fill="none"/>`;
+ else if(gear==='greenhood')g+=`<path d="M19 33 Q17 11 32 10 Q47 11 45 33 Q43 20 32 19 Q21 20 19 33Z" fill="#2f6a3f" stroke="${ink}" stroke-width="1"/><path d="M22 21 Q32 15 42 21" stroke="#c9a85f" stroke-width="1" fill="none"/>`;
+ else if(gear==='lunjin')g+=hair+`<path d="M23 21 Q22 10 32 9 Q42 10 41 21 Z" fill="#2a2a32" stroke="${ink}" stroke-width=".8"/><path d="M26 11 L38 19 M38 11 L26 19" stroke="#4a4a56" stroke-width=".8"/><path d="M40 19 q6 6 5 16 M41 18 q8 4 9 14" stroke="#2a2a32" stroke-width="1.6" fill="none"/>`;
  else if(gear==='crown')g+=hair+`<path d="M25 21 L39 21 L38 12 L26 12Z" fill="${ink}"/><rect x="17" y="9" width="30" height="3" fill="${ink}"/><path d="M19 12 v7 M23 12 v8 M41 12 v8 M45 12 v7" stroke="#b8892f" stroke-width="1" stroke-dasharray="1.5 1.5"/>`;
  else if(gear==='king')g+=hair+`<path d="M24 21 L40 21 L38 10 L26 10Z" fill="${ink}"/><path d="M24 21 L40 21" stroke="#b8892f" stroke-width="2"/>`;
  else if(gear==='straw')g+=hair+`<path d="M8 24 Q32 2 56 24 Q32 18 8 24Z" fill="#c9a85f" stroke="${ink}" stroke-width="1"/><path d="M18 21 Q32 9 46 21" stroke="#9a7a3a" stroke-width=".7" fill="none"/>`;
- else if(gear==='fhair')g+=`<path d="M20 34 Q18 14 32 13 Q46 14 44 34 Q41 21 32 20 Q23 21 20 34Z" fill="${ink}"/><ellipse cx="32" cy="10" rx="6" ry="4.5" fill="${ink}"/><path d="M23 9 L42 12" stroke="#b8892f" stroke-width="1.2"/><circle cx="42" cy="12" r="1.3" fill="#c0504d"/>`;
+ else if(gear==='fhair'){const pin=pick(['#b8892f','#7ab09a','#c0504d']);g+=`<path d="M20 34 Q18 14 32 13 Q46 14 44 34 Q41 21 32 20 Q23 21 20 34Z" fill="${ink}"/><ellipse cx="${32+(r()-.5)*6}" cy="10" rx="${5+r()*2}" ry="4.5" fill="${ink}"/><path d="M23 9 L42 12" stroke="${pin}" stroke-width="1.2"/><circle cx="42" cy="12" r="1.3" fill="#c0504d"/>`}
  else if(gear==='kid')g+=hair+`<circle cx="24" cy="15" r="3.6" fill="${ink}"/><circle cx="40" cy="15" r="3.6" fill="${ink}"/>`;
+ if(L.fan)g+=`<path d="M50 66 L48 52" stroke="#7a5a3a" stroke-width="1.6"/><path d="M48 52 Q38 46 42 36 Q50 32 56 38 Q60 46 48 52Z" fill="#f8f4ea" stroke="${ink}" stroke-width=".9"/><path d="M48 52 L44 38 M48 52 L49 35 M48 52 L54 38" stroke="#c9c0a8" stroke-width=".6"/>`;
  return g+`</g><circle cx="32" cy="32" r="31" fill="none" stroke="${ink}" stroke-width="1.6"/></svg>`}
 function hasTraitSafe(c,t){return TRAITS[t]&&c.tr[TRAITS[t][0]].includes(t)}
 function face(c,sz,tipTxt){sz=sz||36;return`<span class="face pt" style="width:${sz}px;height:${sz}px" ${tipTxt?tip(tipTxt):''}>${portrait(c,sz)}</span>`}
@@ -3021,17 +3104,19 @@ function intentOf(c){if(!c||c===ME)return null;const mineSide=(c.lord&&c.lord===
 
 // ================= 시작 =================
 let selC='liubei',selS='yellow';
-function renderStart(){if($('#swTut').classList.contains('on')){renderTut();return}if(!SCENS[selS])selS='yellow';const S=SCENS[selS];
- $('#scRow').innerHTML=Object.values(SCENS).sort((a,b)=>a.y-b.y||a.m-b.m).map(x=>`<div class="card sc ${x.id===selS?'sel':''}" data-s="${x.id}"><b>${x.n}</b><span class="yr">${x.y}년 ${x.m}월 1일 ~ ${END_Y}년 ${END_M}월 1일</span></div>`).join('');
+function tutOf(s,c){return TUTS.find(T=>T.s===s&&T.c===c)}
+function renderStart(){const tu=$('#swTut').classList.contains('on');if(!SCENS[selS])selS='yellow';const S=SCENS[selS];
+ if(tu&&!(tutOf(selS,selC)&&tutOf(selS,selC).ready)){const t=TUTS.find(T=>T.s===selS&&T.ready);if(t)selC=t.c}if(!S.ch[selC])selC=Object.keys(S.ch)[0];
+ $('#scRow').innerHTML=Object.values(SCENS).sort((a,b)=>a.y-b.y||a.m-b.m).map(x=>`<div class="card sc ${x.id===selS?'sel':''} ${tu&&TUTS.some(T=>T.s===x.id)?'tuts':''}" data-s="${x.id}"><b>${x.n}</b><span class="yr">${x.y}년 ${x.m}월 1일</span></div>`).join('');
  $('#scDesc').textContent=S.d;
- $('#chRow').innerHTML=`<div class="card ch off" data-tip="지도에서 아무 인물이나 고른다 (준비 중)"><span style="font-size:24px;line-height:44px">🗺</span><b>지도에서<br>선택</b></div>`+Object.keys(S.ch).map(k=>`<div class="card ch ${k===selC?'sel':''}" data-c="${k}">${face(C[k],44)}<b>${C[k].name}</b><span class="chip">${S.ch[k].chip}</span></div>`).join('');
- $('#chDesc').textContent=S.ch[selC]?S.ch[selC].d:'';
+ $('#chRow').innerHTML=`<div class="card ch off" data-tip="지도에서 아무 인물이나 고른다 (준비 중)"><span style="font-size:24px;line-height:44px">🗺</span><b>지도에서<br>선택</b></div>`+Object.keys(S.ch).map(k=>{const t=tu&&tutOf(selS,k);return `<div class="card ch ${k===selC?'sel':''} ${tu?(t?'tutc':'dim'):''} ${t&&!t.ready?'off':''}" data-c="${k}" ${t&&!t.ready?'data-tip="준비 중"':''}>${t?`<span class="tbadge">튜토리얼 ${t.id}</span>`:''}${face(C[k],44)}<b>${C[k].name}</b><span class="chip">${S.ch[k].chip}</span></div>`}).join('');
+ {const t=tu&&tutOf(selS,selC);$('#chDesc').innerHTML=t&&t.ready?`<b>튜토리얼 ${t.id} · ${t.n}</b><br>배우는 것: ${t.learn}`:(S.ch[selC]?S.ch[selC].d:'')}
  const th=$('#tgHist');th.classList.toggle('dis',!S.hist);th.dataset.tip=S.hist?'도원결의, 장각 병사, 영천 전투 등\n게임 중 변경 불가':'이 시나리오에는 아직 역사적 이벤트가 없다';if(!S.hist)$('#swHist').classList.remove('on')}
 let selT=1;
 function renderTut(){$('#scRow').innerHTML=TUTS.map(T=>`<div class="card sc tut ${T.id===selT?'sel':''} ${T.ready?'':'off'}" data-t="${T.id}" ${T.ready?'':'data-tip="준비 중"'}><b>${T.id}. ${T.n}</b><span class="yr">${SCENS[T.s].n} · ${C[T.c].name}</span></div>`).join('');const T=TUTS[selT-1];
  $('#scDesc').innerHTML=`배우는 것: ${T.learn}`;$('#chRow').innerHTML=`<div class="card ch sel">${face(C[T.c],44)}<b>${C[T.c].name}</b></div>`;$('#chDesc').textContent='튜토리얼은 정해진 목표를 하나씩 이루며 진행한다. 다 마치면 계속할지 그만할지 고른다.';$('#tgHist').classList.add('dis')}
 $('#scRow').onclick=e=>{const tc=e.target.closest('[data-t]');if(tc){const T=TUTS[+tc.dataset.t-1];if(T.ready){selT=T.id;renderStart()}return}const c=e.target.closest('[data-s]');if(!c)return;selS=c.dataset.s;if(SCENS[selS].hist)$('#swHist').classList.add('on');renderStart()};
-$('#chRow').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;selC=c.dataset.c;renderStart()};
+$('#chRow').onclick=e=>{const c=e.target.closest('[data-c]');if(!c||c.classList.contains('off'))return;selC=c.dataset.c;renderStart()};
 $('#bOpt').onclick=()=>{const b=$('#optBox');const o=b.style.display==='none';b.style.display=o?'block':'none';$('#optArr').textContent=o?'▴':'▾'};
 $('#swHist').onclick=e=>{if(SCENS[selS].hist)e.currentTarget.classList.toggle('on')};
 $('#swLight').onclick=e=>e.currentTarget.classList.toggle('on');
@@ -3039,7 +3124,7 @@ $('#swDbg').onclick=e=>e.currentTarget.classList.toggle('on');
 $('#sHov').oninput=e=>{$('#sHovVal').textContent=(e.target.value/1000)+'초'};
 $('#swTut').onclick=e=>{e.currentTarget.classList.toggle('on');renderStart()};
 $('#bStart').onclick=()=>{G.light=$('#swLight').classList.contains('on');G.tutorial=$('#swTut').classList.contains('on');G.debug=$('#swDbg').classList.contains('on');G.hoverMs=+$('#sHov').value;
- if(G.tutorial){const T=TUTS[selT-1];G.tut={id:T.id,step:0,f:{}};startGame(T.c,true,T.s);G.tut.start=PL.loc;G.tut.wins0=PL.wins;tutDraw();return}
+ {const T0=tutOf(selS,selC);if(!(T0&&T0.ready))G.tutorial=false}if(G.tutorial){const T=tutOf(selS,selC);G.tut={id:T.id,step:0,f:{}};startGame(T.c,true,T.s);G.tut.start=PL.loc;G.tut.wins0=PL.wins;tutDraw();return}
  startGame(selC,$('#swHist').classList.contains('on'),selS)};
 function startGame(cid,hist,sid){G.levies=[];G.engines=[];sid=sid||'yellow';
  G.hist=hist;applyScenario(sid,cid);modeBtns();updDbg();ME=C[cid];PL={id:cid,gold:cid==='caocao'?300:60,prestige:cid==='caocao'?30:10,items:[],decor:[],servants:[],mansion:null,travel:null,busy:null,army:null,companions:[],flags:{},xp:{},hasHorse:cid==='caocao',ride:true,wins:0,loc:ME.loc,concs:[],house:cid==='caocao'?20:5,horse:cid==='caocao'?newHorse('조황비전'):null,sprint:false,forced:false};
