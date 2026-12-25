@@ -1231,7 +1231,7 @@ function dayTick(){if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.m
  for(const t of towns)if(t.raided>0)t.raided--;
  aiDaily();militaryDaily();
  if(facMap()){aiDefendDaily();for(const k of facKeys())if((G.day+hashStr(k))%30===0)lordMonthly(k)}
- govTick();wanderTick();buildDaily();heirDaily();if(facMap()){fabDaily();missionDaily()}
+ govTick();wanderTick();buildDaily();heirDaily();plotDaily();if(facMap()){fabDaily();missionDaily()}
  for(const a of G.armies){if(a.battle||a.rout>0)continue;const mv=a.fac==='pl'?PL.travel:a.travel;if(mv)continue;if(a.fac==='yt'?a.raid>0:UI.supply(a)==='원활')a.morale=Math.min(1,a.morale+.03)}
  if(G.day%5===0)for(const c of cells)if(c.terr==='scrub'&&c.scrubDay!=null&&G.day-c.scrubDay>=90)setTerr(c,'grass');
  if(MM)mmDirty=true;
@@ -1353,9 +1353,10 @@ const ACTS={
 };
 const ACT_GX={학문:['study',15],명사교류:['scholar',15],알현:['court',12],왕알현:['court',8],관직청원:['petition',12],훈련:['train',12],승마:['ride',12],장사:['trade',12],소문:['plot',6],술:['drink',6],인재:['hire',8],참배:['pray',6],수양:['temple',14],치료:['heal',10],일손:['help',10],기도:['pray',5],호족방문:['talk',4]};
 for(const k in ACT_GX){const A=ACTS[k];if(!A)continue;const r0=A.r;A.r=x=>{goalXp(...ACT_GX[k]);return r0(x)}}
+function plotActs(c){const a=[];if(c.alive&&c!==ME&&age(c)>=16&&!(ME.kids||[]).includes(c.id)){const on=(G.plots||[]).find(p=>p.t===c.id);a.push({g:'계책',n:'🗡 암살',d:'자객을 보내거나 직접 손을 쓴다',c:on?`꾸미는 중 · ${on.left}일 뒤 결행`:true,r:()=>plotMenu(c.id)})}return a}
 function personActs(c){const a=[];const near=c.loc===PL.loc;
  if((ME.kids||[]).includes(c.id)&&c.alive&&ME.heir!==c.id&&heirOrder()[0]!==c)a.push({n:'👑 후계자로 지명',d:'가문 명성 10 · 다른 자식들의 호감 -30',c:(PL.house||0)<10?`가문 명성 ${PL.house||0}/10`:true,r:()=>designateHeir(c.id)});
- if(!near)return a;
+ if(!near)return a.concat(plotActs(c));
  a.push({n:'대화',d:'의견 상승 (7일마다)',c:(c.talk||-99)+7>G.day?'최근에 대화했다':true,r:()=>{c.talk=G.day;const g=Math.round(4+stat(ME,'매력')/3*R()+pk('talk'));addOp(c,ME,'즐거운 대화',g,360);gainXp('매력',1);goalXp('talk',6);toastMsg(`${c.name}의 의견 +${g}`)}});
  for(const [nm,cost,v,days] of [['작은 선물',20,10,720],['귀한 선물',60,25,1080],['보물',150,40,1800]])a.push({n:'🎁 '+nm,d:`금 ${cost} · 의견 +${v}${cost===150&&c.lord&&FAC(c.lord)&&FAC(c.lord).lc===c.id&&myKey()?' · 세력 호감 +10':''}`,c:PL.gold<cost?'금 부족':true,r:()=>{PL.gold-=cost;addOp(c,ME,nm+'을(를) 받음',v,days);if(cost===150&&c.lord&&FAC(c.lord)&&FAC(c.lord).lc===c.id&&myKey())dipOf(c.lord,myKey()).op+=10;goalXp('talk',6);toastMsg(`${c.name}의 의견 +${v}`);updTop()}});
  if(mySubs().includes(c))a.push({n:'💰 하사',d:'금 50 · 충성·의견 +10 (반년에 한 번)',c:PL.gold<50?'금 부족':(c.bestow||-999)+180>G.day?'최근에 하사했다':true,r:()=>bestow(c.id)});
@@ -1364,7 +1365,7 @@ function personActs(c){const a=[];const near=c.loc===PL.loc;
  if(!c.friend&&!relOf(c,ME)&&!PL.companions.includes(c.id))a.push({n:'친교 맺기',d:'의견 40 이상',c:opn(c)<40?`의견 ${opn(c)}/40`:true,r:()=>{c.friend=true;setRel(c,ME,'친구');news(`${c.name}와(과) 친구가 되었다.`,true)}});
  if(!PL.companions.includes(c.id)&&!c.office&&!c.king&&!c.govOf&&!c.kid&&c.g==='m'&&!['hejin','lingdi'].includes(c.id))a.push({n:'가신으로 등용',d:'의견 50 이상, 관직 또는 군세 필요',c:!(ME.office||PL.army!=null)?'관직이나 군세가 필요하다':opn(c)<50-pk('hire')?`의견 ${opn(c)}/${50-pk('hire')}`:true,r:()=>{if(c.generic||R()<.5+opn(c)/200){c.rel='가신';joinComp(c);goalXp('hire',20);news(`${c.name}이(가) 가신이 되었다.`,true)}else{toastMsg(`${c.name}이(가) 정중히 거절했다`);c.op-=5}}});
  if(c.g==='f'&&!c.spouse&&age(c)>=16&&!c.kid&&!ME.spouse)a.push({n:'혼인 제안',d:'호감 40 이상, 저택 필요',c:PL.mansion==null?'저택이 있어야 가정을 꾸릴 수 있다':opn(c)<40?`의견 ${opn(c)}/40`:PL.gold<50?'예물(금 50) 부족':true,r:()=>marry(c)});
- return a}
+ return a.concat(plotActs(c))}
 function marry(c){PL.gold-=50;ME.spouse=c.id;c.spouse=ME.id;c.title=ME.name+'의 부인';c.loc=towns[PL.mansion].cell;c.op+=20;news(`<b>${c.name}</b>와(과) 혼인했다!`,true);PL.prestige+=3;goalXp('family',30);UI.refresh()}
 
 
@@ -1982,8 +1983,8 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
    {const hh=heirOrder()[0];h+=`<div class="sec">가문${hh?'':' <span style="font-weight:400">(후계자: 없음)</span>'}</div>`;if(isRegency())h+=`<div class="mut" style="margin-bottom:4px">섭정: ${PL.regent&&C[PL.regent]?C[PL.regent].name:'가까운 친척'} (16세까지)</div>`;
     h+=famCards(ME,hh)}
    if(c.office)h+=`<button class="btn full" onclick="UI.office()"><span>🏢 관직 업무</span><span>›</span></button>`}
-  else{h+=`<div class="sec">가문</div>`+famCards(c,null);const acts=personActs(c);const inl=(PL.intel||[]).includes(id);const ib=`<button class="btn full" ${ME.office?'':'disabled'} onclick="UI.intel('${id}')"><span><b>📜 ${c.name}의 정보 ${inl?'끊기':'얻기'}</b><br><span class="mut">${!ME.office?'관직이 있어야 한다':inl?'이 인물의 소식을 더 받지 않는다':'이 인물과 그 주변의 소식이 계속 들려온다'}</span></span><span>›</span></button>`;h+=`<div class="sec">인물 명령</div>`+ib;if(acts.length)h+=acts.map((a,i)=>`<button class="btn full" ${a.c===true?'':'disabled'} onclick="UI.pact('${id}',${i})"><span><b>${a.n}</b><br><span class="mut">${a.c===true?a.d:a.c}</span></span><span>›</span></button>`).join('');
-   if(!acts.length&&c.loc!==PL.loc)h+=`<div class="mut" style="margin-top:8px">같은 곳에 있어야 인물 명령을 내릴 수 있다. 현재 위치: ${cells[c.loc]?cells[c.loc].name:'알 수 없음'}</div>`}
+  else{h+=`<div class="sec">가문</div>`+famCards(c,null);const acts=personActs(c);const inl=(PL.intel||[]).includes(id);const ib=`<button class="btn full" ${ME.office?'':'disabled'} onclick="UI.intel('${id}')"><span><b>📜 ${c.name}의 정보 ${inl?'끊기':'얻기'}</b><br><span class="mut">${!ME.office?'관직이 있어야 한다':inl?'이 인물의 소식을 더 받지 않는다':'이 인물과 그 주변의 소식이 계속 들려온다'}</span></span><span>›</span></button>`;h+=`<div class="sec">인물 명령</div>`+ib;if(acts.length)h+=acts.map((a,i)=>`${a.g&&(i===0||acts[i-1].g!==a.g)?`<div class="sec">${a.g}</div>`:''}<button class="btn full" ${a.c===true?'':'disabled'} onclick="UI.pact('${id}',${i})"><span><b>${a.n}</b><br><span class="mut">${a.c===true?a.d:a.c}</span></span><span>›</span></button>`).join('');
+   if(!acts.some(x=>!x.g)&&c.loc!==PL.loc)h+=`<div class="mut" style="margin-top:8px">대화·선물 같은 명령은 같은 곳에 있어야 내릴 수 있다. 현재 위치: ${cells[c.loc]?cells[c.loc].name:'알 수 없음'}</div>`}
   UI.mmSel=c.alive&&c!==ME?c.loc:null;dirty=true;UI.open('인물',h,()=>UI.person(id),false,'me',ex)},
  // ---------- 세력 ----------
  facOfCell(id){const c=cells[id];if(!c.gun)return'han';const g=GUN[c.gun];const o=ownerOf(g);if(o)return'l_'+o;return g.king&&SC.id==='yellow'?'k_'+g.id:'han'},
@@ -2022,6 +2023,7 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
   <div class="tog" ${tip('도원결의, 장각 병사, 영천 전투 등\n게임 중 변경 불가')}><div><b>🔒 역사적 이벤트</b></div><span class="chip">${G.hist?'켬':'끔'}</span></div>
   <div class="tog" ${tip('시간에 따라 지도가 어두워지고 고을에 불이 켜진다')}><div><b>낮과 밤 밝기 변화</b></div>${sw(G.light,'G.light=!G.light;setDirty()')}</div>
   <div class="tog" ${tip('타일에 마우스를 올린 뒤 정보가 뜨기까지 걸리는 시간')}><div><b>정보 표시 지연 · <span id="hovVal">${G.hoverMs/1000}초</span></b></div><input type="range" min="0" max="1500" step="50" value="${G.hoverMs}" oninput="G.hoverMs=+this.value;document.getElementById('hovVal').textContent=(this.value/1000)+'초'" style="width:140px"></div>
+  <div class="tog" ${tip('다른 군주들이 얼마나 자주 전쟁을 일으키는지.\n높을수록 약한 이웃에게도 쉽게 선전포고한다')}><div><b>⚔ 인공지능 호전성 · <span id="aggrVal">${AGGR_LV[G.aggrLv??2][0]}</span></b></div><input type="range" min="0" max="4" step="1" value="${G.aggrLv??2}" oninput="G.aggrLv=+this.value;document.getElementById('aggrVal').textContent=AGGR_LV[G.aggrLv][0]"></div>
   <div class="tog" ${tip('켜면 AI가 내 세력을 운영하고 이벤트 선택도 대신 한다.\n언제든 다시 끌 수 있다')}><div><b>👁 관전 모드</b></div>${sw(G.spec,'setSpec(!G.spec)')}</div>
   <div class="tog" ${tip('마우스를 올렸을 때 타일 코드·칸 번호·좌표도 함께 보인다')}><div><b>디버그 모드</b></div>${sw(G.debug,'G.debug=!G.debug;updDbg()')}</div>
   <div class="sec">소리</div>
@@ -2480,7 +2482,8 @@ const GOAL_TRAIT={general:['용감','역전의 용사'],grand:['야심'],raider:
 function chooseGoal(c){if(c.aiGoal)return c.aiGoal;let best=null,bv=-1;for(const g of GOALS){let v=stat(c,g.s)+R()*2;for(const t of GOAL_TRAIT[g.id]||[])if(hasTraitSafe(c,t))v+=4;if(v>bv){bv=v;best=g.id}}return c.aiGoal=best}
 function aggrOf(k){const c=leaderOf(k);if(!c)return .4;const F=FAC(k);let v=GOAL_AGGR[chooseGoal(c)]??.4;
  const T={야심:.2,용감:.1,성급:.1,겁쟁이:-.2,인자:-.1,침착:-.05};for(const t in T)if(hasTraitSafe(c,t))v+=T[t];
- if(overBy(k))v*=.5;if(F.g0&&facGuns(k).length<=F.g0/2)v=.1;return clamp(v,0,1)}
+ if(overBy(k))v*=.5;if(F.g0&&facGuns(k).length<=F.g0/2)v=.1;return clamp(v*aggrMul(),0,1)}
+const AGGR_LV=[['평화로움',.3],['온건',.65],['보통',1],['호전적',1.5],['전쟁광',2.2]];function aggrMul(){return AGGR_LV[G.aggrLv??2][1]}
 // 특성 가중치
 const TW={야심:{war:1.6,draft:1.4,rebel:2,obey:.85,seek:1.5},용감:{attack:1.5,peace:.7,train:1.3,suppress:1.5},겁쟁이:{attack:.5,defend:1.5,peace:1.5,suppress:.4},성급:{attack:1.3,wait:.5},침착:{wait:1.3,defend:1.2,order:1.2},인자:{develop:1.3,loot:.2,embezzle:.2},탐욕:{loot:2.5,embezzle:4,trade:1.5},근면:{develop:1.5,order:1.3,rest:.3},나태:{rest:3,develop:.4},박학:{study:2},총명:{study:1.5},애주가:{drink:3},정직:{obey:1.15,embezzle:.1,rebel:.3},기만:{rebel:1.5},잔인:{loot:2,develop:.6}};
 function tw(c,act){let m=1;if(!c)return m;for(const cat in c.tr)for(const t of c.tr[cat])if(TW[t]&&TW[t][act])m*=TW[t][act];return m}
@@ -2525,7 +2528,7 @@ function lordMonthly(k){const F=FAC(k);if(!F||F.fallen||!aiRuns(k))return;const 
   if(D.st==='nap'&&D.until<=G.day)D.st='peace'}
  const wars=others.filter(j=>atWar(k,j));
  aiGrantOver(k,3);if(ag>.4&&R()<.08){const tg=others.filter(j=>facAdj(k,j)&&!cbList(k,j).length&&dipOf(k,j).st==='peace');if(tg.length&&!(G.fabs||[]).some(f=>f.a===k))(G.fabs=G.fabs||[]).push({a:k,b:pick(tg),ready:G.day+60})}
- if(!wars.length&&R()<ag*.35){let best=null,bv=0;const myP=facPower(k);for(const j of others){const D=dipOf(k,j);if(D.st!=='peace'||D.until>G.day||!facAdj(k,j)||relOp(k,j)>=30)continue;if(j===myKey()&&G.day<180)continue;const r=myP/Math.max(1,facPower(j));if(r<1.3)continue;const cb=cbList(k,j).length>0;if(!cb&&!(ag>=.6&&(hasTraitSafe(L,'야심')||hasTraitSafe(L,'잔인'))))continue;const v=(ag*r*tw(L,'war')-relOp(k,j)/100)*(cb?2:.5);if(v>bv){bv=v;best=j}}
+ if(!wars.length&&R()<ag*.35){let best=null,bv=0;const myP=facPower(k);for(const j of others){const D=dipOf(k,j);if(D.st!=='peace'||D.until>G.day||!facAdj(k,j)||relOp(k,j)>=30)continue;if(j===myKey()&&G.day<180)continue;const r=myP/Math.max(1,facPower(j));if(r<1.3/Math.sqrt(aggrMul()))continue;const cb=cbList(k,j).length>0;if(!cb&&!(ag>=.6&&(hasTraitSafe(L,'야심')||hasTraitSafe(L,'잔인'))))continue;const v=(ag*r*tw(L,'war')-relOp(k,j)/100)*(cb?2:.5);if(v>bv){bv=v;best=j}}
   if(best&&bv>.6)declareWar(k,best,j_reason(L))}
  const wars2=others.filter(j=>atWar(k,j));
  // 징집
@@ -2633,7 +2636,7 @@ function draftFactor(gid){const g=GUN[gid];if(occAtWar(g))return 0;return Math.m
 function gunIncome(gid){const g=GUN[gid];const o=ownerOf(g);return 8*(o&&FAC(o)?TAX[taxOf(o)].m:1)*(.5+ordOf(g)/100)*(occAtWar(g)?.5:1)*(1+mktBoost(gid))}
 function cbList(a,b){if(!FAC(a)||!FAC(b))return[];const L=[];
  if(facGuns(b).some(id=>GUN[id].prev&&GUN[id].prev.k===a&&G.day-GUN[id].prev.day<3600))L.push('영토 수복');
- if((dipOf(a,b).gr[a]||0)>=25)L.push('원한');if(FAC(b).rebelOf===a)L.push('반역자 토벌');if(G.cb&&G.cb[a+'>'+b]>G.day)L.push('날조한 명분');return L}
+ if((dipOf(a,b).gr[a]||0)>=25)L.push('원한');if(FAC(b).rebelOf===a)L.push('반역자 토벌');if(G.cb&&G.cb[a+'>'+b]>G.day)L.push('날조한 명분');if(G.cbA&&G.cbA[a+'>'+b]>G.day)L.push('암살 보복');return L}
 const WLOY={정직:-20,인자:-15,겸손:-10,야심:-3,기만:-3,잔인:0};
 function warLoyalty(a,hasCB){const offs=a===myKey()?mySubs():lordOfficers(a);for(const c of offs){let d;if(hasCB){d=hasTraitSafe(c,'겁쟁이')?-3:(hasTraitSafe(c,'용감')||hasTraitSafe(c,'야심'))?3:0}else{d=-8;for(const t in WLOY)if(hasTraitSafe(c,t)){d=WLOY[t];break}}c.loy=clamp(loyOf(c)+d,0,100)}}
 function noCbPenalty(a){for(const id of facGuns(a))addOrd(GUN[id],-20);for(const j of facKeys())if(j!==a)dipOf(a,j).op-=15;if(a===myKey())PL.prestige=Math.max(0,PL.prestige-15)}
@@ -2786,12 +2789,36 @@ function lenderDied(L,cause,murder){const who=L.gy?L.gy.n:L.name;const why={old:
   {t:'빚 문서가 사라졌다며 모른 척한다',s:`빚이 없어진다 · 명성 −5${g?` · ${g.full} 민심 −10`:''} · 상속자가 원한을 품을 수 있다`,f:()=>{PL.debts=PL.debts.filter(x=>x!==L);PL.prestige=Math.max(0,PL.prestige-5);if(g)g.ord=Math.max(0,ordOf(g)-10);if(R()<.35)G.heirGrudge=(G.heirGrudge||[]).concat([{n:who,gun:L.gy?L.gy.gun:null,at:G.day+60+Math.floor(R()*240),v}]);news(`${who}의 빚 문서가 사라졌다.`,true)}}];
  if(murder&&R()<.3){PL.prestige=Math.max(0,PL.prestige-10);if(g)g.ord=Math.max(0,ordOf(g)-15);news(`${who}의 죽음 뒤에 ${ME.name}이(가) 있다는 소문이 돈다.`,true)}
  G.play=false;showEvent(`${who}의 죽음`,`돈을 빌려준 ${L.name}이(가) ${why}.${murder?'<br>아무도 범인을 보지 못했다.':''} 남은 빚은 <b>금 ${v}</b>.`,opts)}
-function hireAssassin(id){const L=(PL.debts||[]).find(x=>x.id===id);if(!L||!L.gy||L.heir)return;const cost=40;if(PL.gold<cost){toastMsg('자객을 살 금이 모자란다 (40)');return}PL.gold-=cost;const p=.35+stat(ME,'계책')/40;
- if(R()<p){lenderDied(L,'murder',true)}else{const g=L.gy.gun!=null?GUN[L.gy.gun]:null;PL.prestige=Math.max(0,PL.prestige-20);if(g)g.ord=Math.max(0,ordOf(g)-20);L.due=G.day;L.dun=0;L.rate+=.03;G.play=false;showEvent('자객이 붙잡혔다',`${L.gy.n}을(를) 노린 자객이 붙잡혀 ${ME.name}의 이름을 댔다. 고을이 들끓는다. ${L.gy.n}은(는) 당장 빚을 갚으라고 한다. (이자 +3%)`,[{t:'변명할 말이 없다',s:'명성 −20 · 민심 −20',f:()=>{}}])}updTop();UI.refresh()}
+function plotTarget(tid){if(String(tid).startsWith('gy:')){const L=(PL.debts||[]).find(x=>x.id===tid.slice(3));return L&&L.gy&&!L.heir?{gy:L,name:L.gy.n,guard:0,wit:8,lord:null}:null}const c=C[tid];if(!c||!c.alive)return null;
+ const k=c.lord&&FAC(c.lord)?c.lord:null;const lead=k&&FAC(k).lc===c.id;const guard=/황제|영제/.test(c.name+(c.title||''))?.35:lead?.2:c.office||c.govOf?.08:0;return{c,name:c.name,guard,wit:stat(c,'계책'),lord:k,lead}}
+function plotOdds(T,how){let p={cheap:.35,famed:.55,self:.3}[how]+stat(ME,'계책')/45-T.wit/60-T.guard;if(how==='self')p+=stat(ME,'기량')/40;return Math.max(.05,Math.min(.9,p))}
+function plotMenu(tid){const T=plotTarget(tid);if(!T){toastMsg('대상을 찾을 수 없다');return}const near=T.c?T.c.loc===PL.loc:false;
+ const st=h=>`성공 ${Math.round(plotOdds(T,h)*100)}%`;
+ const opts=[{t:'떠돌이 자객을 산다',s:`금 40 · 20~40일 · ${st('cheap')} · 들키기 쉽다`,f:()=>startPlot(tid,'cheap')},
+  {t:'이름난 자객을 산다',s:`금 120 · 15~25일 · ${st('famed')} · 입이 무겁다`,f:()=>startPlot(tid,'famed')}];
+ if(T.c)opts.push({t:'직접 손을 쓴다',s:near?`${st('self')} · 바로 결행 · 실패하면 반드시 들킨다`:'같은 곳에 있어야 한다',f:()=>{if(near)startPlot(tid,'self');else toastMsg('같은 곳에 있어야 한다')}});
+ opts.push({t:'그만둔다',s:'',f:()=>{}});
+ const warn=T.lead?`<br><span class="mut">${facName(T.lord)}의 군주다. 경호가 삼엄하다. 들키면 그 세력에게 보복할 명분을 준다.</span>`:T.lord&&T.lord!==plSide()?`<br><span class="mut">들키면 ${facName(T.lord)}이(가) 원한을 품는다.</span>`:'';
+ showEvent(`🗡 ${T.name} 암살`,`누구를 시킬까? 내 계책 ${stat(ME,'계책')} · 상대 계책 ${T.wit}${warn}`,opts)}
+function startPlot(tid,how){const T=plotTarget(tid);if(!T)return;const cost={cheap:40,famed:120,self:0}[how];if(PL.gold<cost){toastMsg(`금이 모자란다 (${cost})`);return}PL.gold-=cost;gainXp('계책',2);
+ if(how==='self'){resolvePlot({t:tid,how:'직접',k:how});return}
+ const days=how==='cheap'?20+Math.floor(R()*21):15+Math.floor(R()*11);(G.plots=G.plots||[]).push({t:tid,k:how,how:how==='cheap'?'떠돌이 자객':'이름난 자객',left:days});toastMsg(`자객이 ${T.name}을(를) 노리러 떠났다 (${days}일)`);updTop();UI.cur&&UI.refresh()}
+function plotDaily(){if(!G.plots||!G.plots.length)return;for(const p of [...G.plots]){if(--p.left>0)continue;G.plots=G.plots.filter(x=>x!==p);resolvePlot(p)}}
+function resolvePlot(p){const T=plotTarget(p.t);if(!T){news('자객이 노리던 사람이 이미 죽었다.',true);return}const ok=R()<plotOdds(T,p.k);const caught=p.k==='self'?!ok:R()<(ok?{cheap:.35,famed:.12}[p.k]:{cheap:.7,famed:.35}[p.k]);
+ if(T.gy){if(ok){lenderDied(T.gy,'murder',true);if(caught)exposed(T,true)}else if(caught)exposed(T,false);else news(`자객이 ${T.name}을(를) 놓쳤다.`,true);return}
+ const c=T.c;G.play=false;
+ if(ok){kill(c,'암살');news(`<b>${c.name}</b>이(가) 암살당했다.`,true);if(caught)exposed(T,true);else showEvent('암살 성공',`${c.name}이(가) 죽었다. 범인은 밝혀지지 않았다.`,[{t:'조용히 넘어간다',s:'',f:()=>{}}])}
+ else{if(R()<.4&&!hasTraitSafe(c,'상처'))addTrait(c,'상처');if(caught){addOp(c,ME,'나를 죽이려 함',-60,3600);exposed(T,false)}else showEvent('암살 실패',`${p.k==='self'?'칼끝이 빗나갔다':'자객이 '+c.name+'을(를) 놓쳤다'}. 다행히 누가 시켰는지 아무도 모른다.`,[{t:'다음을 기약한다',s:'',f:()=>{}}])}}
+function exposed(T,done){PL.prestige=Math.max(0,PL.prestige-(done?20:15));const c=T.c;
+ if(c){for(const x of Object.values(C))if(x.alive&&x!==ME&&(relOf(x,c)||x.father===c.id||(c.kids||[]).includes(x.id)||x.spouse===c.id))addOp(x,ME,done?'가족을 암살함':'가족을 노림',done?-60:-40,3600);
+  const k=T.lord,mk=plSide();if(k&&mk&&k!==mk){grudge(k,mk,done?60:35);(G.cbA=G.cbA||{})[k+'>'+mk]=G.day+720}
+  if(c.lord&&c.lord===mk)for(const x of Object.values(C))if(x.alive&&x.lord===mk&&x!==ME)x.loy=Math.max(0,loyOf(x)-10)}
+ else if(T.gy&&T.gy.gy.gun!=null){const g=GUN[T.gy.gy.gun];g.ord=Math.max(0,ordOf(g)-20);if(!done){T.gy.due=G.day;T.gy.dun=0;T.gy.rate+=.03}}
+ showEvent(done?'범인이 드러났다':'자객이 붙잡혔다',`${done?`${T.name}을(를) 죽인`:`${T.name}을(를) 노린`} 자가 ${ME.name}의 이름을 댔다. 소문이 천하에 퍼진다.${T.lead?`<br>${facName(T.lord)}이(가) 복수를 다짐한다 (보복 명분 2년).`:''}`,[{t:'변명할 말이 없다',s:`명성 −${done?20:15}${c?' · 그 가족과 측근의 의견 크게 하락':''}`,f:()=>{}}])}
 function heirDaily(){if(!G.heirGrudge||!G.heirGrudge.length)return;for(const h of [...G.heirGrudge])if(G.day>=h.at){G.heirGrudge=G.heirGrudge.filter(x=>x!==h);const g=h.gun!=null?GUN[h.gun]:null;
  showEvent('상속자의 고발',`${h.n}의 아들이 빚 문서 사본을 들고 나타나 ${ME.name}이(가) 빚을 떼먹었다고 관아에 고발했다.`,[{t:`빚을 갚는다 (금 ${h.v})`,s:PL.gold>=h.v?'명성 +2':'금이 모자란다',f:()=>{if(PL.gold>=h.v){PL.gold-=h.v;PL.prestige+=2}else{PL.prestige=Math.max(0,PL.prestige-10);if(g)g.ord=Math.max(0,ordOf(g)-10)}}},{t:'끝까지 잡아뗀다',s:`명성 −10${g?` · ${g.full} 민심 −10`:''}`,f:()=>{PL.prestige=Math.max(0,PL.prestige-10);if(g)g.ord=Math.max(0,ordOf(g)-10)}}])}}
 function debtHtml(){const D=PL.debts||[];let h=`<div class="sec">빚 ${D.length?`· 모두 금 ${debtTotal()}`:''}</div>`;if(!D.length)return h+'<div class="mut">빚이 없다</div>';
- return h+D.map(L=>`<div class="row"><span>${L.name}${L.gy&&!L.heir?` <span class="mut">(${L.gy.age}세)</span>`:''} <span class="mut">이자 월 ${Math.round(L.rate*100)}% · ${L.due>G.day?`${L.due-G.day}일 남음`:'<b style="color:#9e2f25">기한 지남</b>'}</span></span><button class="btn small" ${PL.gold<Math.ceil(L.owed)?'disabled':''} onclick="repay('${L.id}')">금 ${Math.ceil(L.owed)} 갚기</button>${L.gy&&!L.heir?`<button class="btn small" style="margin-left:4px" title="금 40 · 계책 판정" onclick="hireAssassin('${L.id}')">🗡 자객</button>`:''}</div>`).join('')+`<div class="mut" style="font-size:12px">빚이 있는 동안 빚 하나마다 매달 명성 −1</div>`}
+ return h+D.map(L=>`<div class="row"><span>${L.name}${L.gy&&!L.heir?` <span class="mut">(${L.gy.age}세)</span>`:''} <span class="mut">이자 월 ${Math.round(L.rate*100)}% · ${L.due>G.day?`${L.due-G.day}일 남음`:'<b style="color:#9e2f25">기한 지남</b>'}</span></span><button class="btn small" ${PL.gold<Math.ceil(L.owed)?'disabled':''} onclick="repay('${L.id}')">금 ${Math.ceil(L.owed)} 갚기</button>${L.gy&&!L.heir?`<button class="btn small" style="margin-left:4px" onclick="plotMenu('gy:${L.id}')">🗡 계책</button>`:''}</div>`).join('')+`<div class="mut" style="font-size:12px">빚이 있는 동안 빚 하나마다 매달 명성 −1</div>`}
 function buildIn(tid,b){const t=towns[tid];const [cost,days]=BUILD[b];if(PL.gold<cost){toastMsg(`금이 모자란다 (${cost})`);return}if((G.builds||[]).some(x=>x.tid===tid)){toastMsg('이미 공사 중이다');return}PL.gold-=cost;(G.builds=G.builds||[]).push({tid,b,ready:G.day+days,by:ME.id});news(`${t.name}에 ${b} 공사를 시작했다. ${days}일 뒤 완공.`,true);updTop();UI.refresh()}
 function buildDaily(){for(const x of [...(G.builds||[])]){if(G.day<x.ready)continue;G.builds.splice(G.builds.indexOf(x),1);const t=towns[x.tid];(t.extra=t.extra||[]).push(x.b);t.builtBy=x.by;if(x.b==='성벽'){t.wall=true;t.gar=null}news(`${t.name}의 ${x.b}이(가) 완공되었다.`,true,{cell:t.cell});mmDirty=true;dirty=true}}
 function buildHtml(t){const mk=myKey();if(!mk||ownerOf(GUN[t.gun])!==mk||holderOf(t.gun))return'';const have=cityBuilds(t);const q=(G.builds||[]).find(x=>x.tid===t.id);
