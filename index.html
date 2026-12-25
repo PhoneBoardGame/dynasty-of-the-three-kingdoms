@@ -1231,7 +1231,7 @@ function dayTick(){if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.m
  for(const t of towns)if(t.raided>0)t.raided--;
  aiDaily();militaryDaily();
  if(facMap()){aiDefendDaily();for(const k of facKeys())if((G.day+hashStr(k))%30===0)lordMonthly(k)}
- govTick();wanderTick();buildDaily();if(facMap()){fabDaily();missionDaily()}
+ govTick();wanderTick();buildDaily();heirDaily();if(facMap()){fabDaily();missionDaily()}
  for(const a of G.armies){if(a.battle||a.rout>0)continue;const mv=a.fac==='pl'?PL.travel:a.travel;if(mv)continue;if(a.fac==='yt'?a.raid>0:UI.supply(a)==='원활')a.morale=Math.min(1,a.morale+.03)}
  if(G.day%5===0)for(const c of cells)if(c.terr==='scrub'&&c.scrubDay!=null&&G.day-c.scrubDay>=90)setTerr(c,'grass');
  if(MM)mmDirty=true;
@@ -1753,8 +1753,16 @@ function updTop(){if(PL){if(updTop._g!=null&&PL.gold-updTop._g>=5)sfx('coin');up
  $('#stat').innerHTML=s}
 
 // ================= UI =================
+function specPick(opts){clearTimeout(G.specT);G.specT=setTimeout(()=>{if(!G.spec||!$('#modal').classList.contains('open'))return;const safe=opts.map((o,i)=>[o,i]).filter(([o])=>!/reload|toMenu/.test(String(o.f)));if(!safe.length){setSpec(false);return}const ok=safe.filter(([o])=>!/모자란다|불가|없다$/.test(o.s||''));const pool=ok.length?ok:safe;
+ // 앞의 선택지를 조금 더 자주 고른다
+ let w=pool.map((x,j)=>1/(j+1)),r=R()*w.reduce((a,b)=>a+b,0),pick=pool[0][1];for(let j=0;j<pool.length;j++){r-=w[j];if(r<=0){pick=pool[j][1];break}}
+ const b=$('#modalBox').querySelector(`.opt[data-i="${pick}"]`);if(b)b.click()},900)}
+function specArmies(on){const k=myKey();if(!k)return;for(const a of G.armies){if(on&&a.sub&&a.ctl&&a.fac!=='pl'){a.fac='lord';a.lord=k;a.sub=false;a.ctl=false;a.wasSub=true;a.q=a.q||1}else if(!on&&a.fac==='lord'&&a.lord===k){a.fac='han';a.sub=true;a.ctl=true;a.lord=null;a.order=null;a.pend=null}}}
+function setSpec(on){G.spec=on;specArmies(on);let bar=$('#specBar');if(on){if(!bar){bar=document.createElement('div');bar.id='specBar';bar.style.cssText='position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(30,22,14,.88);color:#f3e6c8;border:1px solid #b8945a;border-radius:20px;padding:6px 8px 6px 16px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.4)';document.body.appendChild(bar)}
+ bar.innerHTML=`👁 <b>관전 중</b><span style="opacity:.75">${myKey()?facName(myKey())+' 세력을':ME.name+'의 선택을'} AI가 대신 맡고 있다</span><button class="btn small" onclick="setSpec(false);UI.cur&&UI.refresh()">그만 보기</button>`;G.play=true;if($('#modal').classList.contains('open'))specPick(G.curOpts||[]);news('관전 모드를 켰다. AI가 대신 플레이한다.',true)}
+ else{if(bar)bar.remove();clearTimeout(G.specT);news('관전 모드를 껐다. 다시 직접 플레이한다.',true)}updTop()}
 function showEvent(title,text,opts){if(G.modalOpen&&$('#modal').classList.contains('open')){(G.mq=G.mq||[]).push([title,text,opts]);modalStack();return}sfx(/세상을 떠나다/.test(title)?'death':'event');G.play=false;G.modalOpen=true;updTop();const box=$('#modalBox');box.innerHTML=josa(`<h2 class="serif">${title}</h2><p>${text}</p>`+opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}${o.s?`<small>${o.s}</small>`:''}</button>`).join(''));
- $('#modal').classList.add('open');requestAnimationFrame(modalStack);box.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('#modal').classList.remove('open');G.modalOpen=false;opts[+b.dataset.i].f();updTop();dirty=true;if(UI.cur)UI.refresh();news(`[${title}] ${opts[+b.dataset.i].t}`);if(G.mq&&G.mq.length&&!G.modalOpen){const n=G.mq.shift();showEvent(...n)}else modalStack()}}
+ $('#modal').classList.add('open');requestAnimationFrame(modalStack);G.curOpts=opts;box.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('#modal').classList.remove('open');G.modalOpen=false;opts[+b.dataset.i].f();updTop();dirty=true;if(UI.cur)UI.refresh();news(`[${title}] ${opts[+b.dataset.i].t}`);if(G.mq&&G.mq.length&&!G.modalOpen){const n=G.mq.shift();showEvent(...n)}else{modalStack();if(G.spec&&!G.modalOpen){G.play=true;updTop()}}};if(G.spec)specPick(opts)}
 function modalStack(){document.querySelectorAll('.mghost').forEach(e=>e.remove());const q=G.mq||[];if(!q.length||!$('#modal').classList.contains('open'))return;const r=$('#modalBox').getBoundingClientRect();
  q.slice(0,4).forEach((ev,i)=>{const d=document.createElement('div');d.className='mghost';const k=i+1;d.style.cssText=`left:${r.left+k*14}px;top:${r.top-k*14}px;width:${r.width}px;height:${r.height}px;z-index:${-k}`;d.innerHTML=`<b>${josa(ev[0])}</b>`;$('#modal').appendChild(d)});
  const c=document.createElement('div');c.className='mghost mcount';c.style.cssText=`left:${r.right-70}px;top:${r.top+8}px;z-index:5`;c.textContent=`1 / ${q.length+1}`;$('#modal').appendChild(c)}
@@ -2014,6 +2022,7 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
   <div class="tog" ${tip('도원결의, 장각 병사, 영천 전투 등\n게임 중 변경 불가')}><div><b>🔒 역사적 이벤트</b></div><span class="chip">${G.hist?'켬':'끔'}</span></div>
   <div class="tog" ${tip('시간에 따라 지도가 어두워지고 고을에 불이 켜진다')}><div><b>낮과 밤 밝기 변화</b></div>${sw(G.light,'G.light=!G.light;setDirty()')}</div>
   <div class="tog" ${tip('타일에 마우스를 올린 뒤 정보가 뜨기까지 걸리는 시간')}><div><b>정보 표시 지연 · <span id="hovVal">${G.hoverMs/1000}초</span></b></div><input type="range" min="0" max="1500" step="50" value="${G.hoverMs}" oninput="G.hoverMs=+this.value;document.getElementById('hovVal').textContent=(this.value/1000)+'초'" style="width:140px"></div>
+  <div class="tog" ${tip('켜면 AI가 내 세력을 운영하고 이벤트 선택도 대신 한다.\n언제든 다시 끌 수 있다')}><div><b>👁 관전 모드</b></div>${sw(G.spec,'setSpec(!G.spec)')}</div>
   <div class="tog" ${tip('마우스를 올렸을 때 타일 코드·칸 번호·좌표도 함께 보인다')}><div><b>디버그 모드</b></div>${sw(G.debug,'G.debug=!G.debug;updDbg()')}</div>
   <div class="sec">소리</div>
   <div class="tog"><div><b>소리</b></div>${sw(AU.on,'AU.on=!AU.on;audInit();audVol();audSave()')}</div>
@@ -2503,7 +2512,8 @@ function initAI(){if(!facMap())return;G.dip=G.dip||{};G.aiLevies=G.aiLevies||[];
  if(SC.pacts)for(const [a,b,st] of SC.pacts){const D=dipOf(a,b);D.st=st;D.since=G.day;if(st==='ally')D.op=Math.max(D.op,40)}
  if(SC.armies)for(const [k,cmd,n,town] of SC.armies){const c=C[cmd];const t=TOWNBY[town];if(!c||!c.alive||!t)continue;c.loc=t.cell;
   if(ME&&cmd===ME.id){PL.loc=t.cell;makePlArmy(n,1,'군세')}else if(k===myKey()){mkArmy({fac:'han',cmd,name:c.name+'의 군세',troops:n,cell:t.cell,comp:COMP.reg,sub:true,ctl:true})}else mkArmy({fac:'lord',lord:k,cmd,name:c.name+'의 군세',troops:n,cell:t.cell,comp:COMP.reg,q:1})}}
-function lordMonthly(k){const F=FAC(k);if(!F||F.fallen||k===myKey())return;const L=leaderOf(k);const ag=aggrOf(k);
+function aiRuns(k){return k!==myKey()||G.spec}
+function lordMonthly(k){const F=FAC(k);if(!F||F.fallen||!aiRuns(k))return;const L=leaderOf(k);const ag=aggrOf(k);
  const guns=facGuns(k);const mine=G.armies.filter(a=>a.lord===k);const upk=Math.round(mine.reduce((s,a)=>s+a.troops,0)/120);F.gold+=landIncome(k)-upk-payCourt(k);
  if(F.gold<0&&mine.length){const a=mine.sort((x,y)=>x.troops-y.troops)[0];const t=townAt(a.cell);if(t)t.pop+=Math.round(a.troops);removeArmy(a);news(`금이 떨어져 ${a.name}이(가) 해산했다.`,false);F.gold=0}
  // 외교
@@ -2744,10 +2754,14 @@ function myBuilt(){const mk=myKey();const L=[];for(const t of towns)for(const b 
 function bldUpkeep(){return myBuilt().reduce((s,[t,b])=>s+BUILD[b][3],0)+(PL&&PL.mansion!=null?home().rooms.length*ROOM_UP:0)}
 function payUpkeep(){const u=bldUpkeep();if(!u)return;if(PL.gold>=u){PL.gold-=u;PL.arrears=0;return}PL.arrears=(PL.arrears||0)+1;arrearsChoice(u)}
 function lenders(){const here=cells[PL.loc];return Object.values(C).filter(c=>c.alive&&!c.hidden&&c!==ME&&c.fac!=='yt'&&!c.kid&&age(c)>=16&&opn(c)>=10&&npcRes(c).g>=150).map(c=>[c,cells[c.loc]?Math.hypot(cells[c.loc].x-here.x,cells[c.loc].y-here.y):1e9]).sort((a,b)=>a[1]-b[1]).slice(0,2).map(x=>x[0])}
-function borrow(from,amt,rate,days){const L={id:'d'+G.day+'_'+Math.floor(R()*1e4),from:from?from.id:null,name:from?from.name:'지역 유지',amt,owed:amt,rate,due:G.day+days};(PL.debts=PL.debts||[]).push(L);PL.gold+=amt;news(`${L.name}에게서 금 ${amt}을 빌렸다. 매달 이자 ${Math.round(rate*100)}%, ${Math.round(days/30)}달 안에 갚아야 한다.`,true);updTop()}
+const GIVEN='문덕무원중공백소자경충정수안평성보량헌의'.split('');
+function mkGentry(){const n=SUR[Math.floor(R()*SUR.length)]+GIVEN[Math.floor(R()*GIVEN.length)]+GIVEN[Math.floor(R()*GIVEN.length)];const c=cells[PL.loc];return{n,age:42+Math.floor(R()*26),town:c&&c.town!=null&&towns[c.town]?towns[c.town].name:(c&&c.gun!=null&&GUN[c.gun]?GUN[c.gun].full:null),gun:c?c.gun:null}}
+function borrow(from,amt,rate,days){const gy=from?null:mkGentry();const L={id:'d'+G.day+'_'+Math.floor(R()*1e4),from:from?from.id:null,gy,name:from?from.name:`${gy.town||'고을'}의 유지 ${gy.n}`,amt,owed:amt,rate,due:G.day+days};(PL.debts=PL.debts||[]).push(L);PL.gold+=amt;news(`${L.name}에게서 금 ${amt}을 빌렸다. 매달 이자 ${Math.round(rate*100)}%, ${Math.round(days/30)}달 안에 갚아야 한다.`,true);updTop()}
 function repay(id){const L=(PL.debts||[]).find(x=>x.id===id);if(!L)return;const v=Math.ceil(L.owed);if(PL.gold<v){toastMsg(`금이 모자란다 (${v})`);return}PL.gold-=v;PL.debts=PL.debts.filter(x=>x!==L);if(L.from&&C[L.from])addOp(C[L.from],ME,'빚을 갚음',5,1080);news(`${L.name}에게 빚 ${v}금을 갚았다.`,true);updTop();UI.refresh()}
 function debtTotal(){return Math.ceil((PL&&PL.debts||[]).reduce((s,x)=>s+x.owed,0))}
-function debtMonthly(){for(const L of [...(PL.debts||[])]){L.owed*=1+L.rate;PL.prestige=Math.max(0,PL.prestige-1);if(L.from&&C[L.from]&&C[L.from].alive){const key='빚을 지고 있음';const m=((G.opm||{})[L.from+'>'+ME.id]||[]).find(x=>x.t===key);if(!m)addOp(C[L.from],ME,key,-5,40);else m.u=G.day+40}
+function debtMonthly(){for(const L of [...(PL.debts||[])]){
+ if(L.gy&&!L.heir){if(G.day%360<30)L.gy.age++;const old=L.gy.age>58?(L.gy.age-58)*.004:0;if(R()<old){lenderDied(L,'old');continue}if(R()<.004){lenderDied(L,'bandit');continue}}
+ if(L.from&&C[L.from]&&!C[L.from].alive&&!L.heir){lenderDied(L,'npc');continue}L.owed*=1+L.rate;PL.prestige=Math.max(0,PL.prestige-1);if(L.from&&C[L.from]&&C[L.from].alive){const key='빚을 지고 있음';const m=((G.opm||{})[L.from+'>'+ME.id]||[]).find(x=>x.t===key);if(!m)addOp(C[L.from],ME,key,-5,40);else m.u=G.day+40}
  if(G.day>=L.due&&!L.dun){L.dun=1;dunDebt(L)}}}
 function sellOptions(){const mk=myKey();if(!mk)return[];return facDirect(mk).filter(id=>{const g=GUN[id];return facKeys().some(k=>k!==mk&&!FAC(k).fallen&&!atWar(mk,k)&&[...g.adj].some(x=>ownerOf(GUN[x])===k))})}
 function sellGun(gid){const mk=myKey();const g=GUN[gid];const buyers=facKeys().filter(k=>k!==mk&&!FAC(k).fallen&&!atWar(mk,k)&&[...g.adj].some(x=>ownerOf(GUN[x])===k));const k=buyers.sort((a,b)=>FAC(b).gold-FAC(a).gold)[0];if(!k)return;const price=Math.round(150+(g.dev.agri+g.dev.comm)*2);FAC(k).gold-=price;PL.gold+=price;setOwner(gid,k);grudge(mk,k,-30);PL.prestige=Math.max(0,PL.prestige-3);news(`${g.full}을(를) ${facName(k)}에게 금 ${price}에 팔았다.`,true);updTop()}
@@ -2766,8 +2780,18 @@ function dunDebt(L){const mk=myKey();const v=Math.ceil(L.owed);const dir=mk?facD
 function seizeGun(gid,L){const g=GUN[gid];const mk=myKey();const c=L.from&&C[L.from];let k=c&&c.lord&&FAC(c.lord)&&c.lord!==mk?c.lord:null;
  if(!k&&SC.nations)k=facKeys().find(x=>x!==mk&&!FAC(x).fallen&&[...g.adj].some(y=>ownerOf(GUN[y])===x))||null;
  setOwner(gid,k);news(k?`빚 대신 ${g.full}을(를) ${facName(k)}에게 빼앗겼다.`:`빚 대신 ${g.full}을(를) 지역 유지들에게 넘겼다. 주인 없는 땅이 되었다.`,true);updTop()}
+function lenderDied(L,cause,murder){const who=L.gy?L.gy.n:L.name;const why={old:'늙어 병으로 죽었다',bandit:'길을 가다 도적을 만나 죽었다',npc:'세상을 떠났다',murder:'밤중에 괴한의 칼에 죽었다'}[cause];const v=Math.ceil(L.owed);
+ const g=L.gy&&L.gy.gun!=null?GUN[L.gy.gun]:null;
+ const opts=[{t:'상속자에게 갚겠다고 약속한다',s:`빚 ${v}금은 그대로 · 명성 +3${murder?'':' · 조문의 예'}`,f:()=>{L.heir=1;L.name=`${who}의 상속자`;L.from=null;PL.prestige+=3}},
+  {t:'빚 문서가 사라졌다며 모른 척한다',s:`빚이 없어진다 · 명성 −5${g?` · ${g.full} 민심 −10`:''} · 상속자가 원한을 품을 수 있다`,f:()=>{PL.debts=PL.debts.filter(x=>x!==L);PL.prestige=Math.max(0,PL.prestige-5);if(g)g.ord=Math.max(0,ordOf(g)-10);if(R()<.35)G.heirGrudge=(G.heirGrudge||[]).concat([{n:who,gun:L.gy?L.gy.gun:null,at:G.day+60+Math.floor(R()*240),v}]);news(`${who}의 빚 문서가 사라졌다.`,true)}}];
+ if(murder&&R()<.3){PL.prestige=Math.max(0,PL.prestige-10);if(g)g.ord=Math.max(0,ordOf(g)-15);news(`${who}의 죽음 뒤에 ${ME.name}이(가) 있다는 소문이 돈다.`,true)}
+ G.play=false;showEvent(`${who}의 죽음`,`돈을 빌려준 ${L.name}이(가) ${why}.${murder?'<br>아무도 범인을 보지 못했다.':''} 남은 빚은 <b>금 ${v}</b>.`,opts)}
+function hireAssassin(id){const L=(PL.debts||[]).find(x=>x.id===id);if(!L||!L.gy||L.heir)return;const cost=40;if(PL.gold<cost){toastMsg('자객을 살 금이 모자란다 (40)');return}PL.gold-=cost;const p=.35+stat(ME,'계책')/40;
+ if(R()<p){lenderDied(L,'murder',true)}else{const g=L.gy.gun!=null?GUN[L.gy.gun]:null;PL.prestige=Math.max(0,PL.prestige-20);if(g)g.ord=Math.max(0,ordOf(g)-20);L.due=G.day;L.dun=0;L.rate+=.03;G.play=false;showEvent('자객이 붙잡혔다',`${L.gy.n}을(를) 노린 자객이 붙잡혀 ${ME.name}의 이름을 댔다. 고을이 들끓는다. ${L.gy.n}은(는) 당장 빚을 갚으라고 한다. (이자 +3%)`,[{t:'변명할 말이 없다',s:'명성 −20 · 민심 −20',f:()=>{}}])}updTop();UI.refresh()}
+function heirDaily(){if(!G.heirGrudge||!G.heirGrudge.length)return;for(const h of [...G.heirGrudge])if(G.day>=h.at){G.heirGrudge=G.heirGrudge.filter(x=>x!==h);const g=h.gun!=null?GUN[h.gun]:null;
+ showEvent('상속자의 고발',`${h.n}의 아들이 빚 문서 사본을 들고 나타나 ${ME.name}이(가) 빚을 떼먹었다고 관아에 고발했다.`,[{t:`빚을 갚는다 (금 ${h.v})`,s:PL.gold>=h.v?'명성 +2':'금이 모자란다',f:()=>{if(PL.gold>=h.v){PL.gold-=h.v;PL.prestige+=2}else{PL.prestige=Math.max(0,PL.prestige-10);if(g)g.ord=Math.max(0,ordOf(g)-10)}}},{t:'끝까지 잡아뗀다',s:`명성 −10${g?` · ${g.full} 민심 −10`:''}`,f:()=>{PL.prestige=Math.max(0,PL.prestige-10);if(g)g.ord=Math.max(0,ordOf(g)-10)}}])}}
 function debtHtml(){const D=PL.debts||[];let h=`<div class="sec">빚 ${D.length?`· 모두 금 ${debtTotal()}`:''}</div>`;if(!D.length)return h+'<div class="mut">빚이 없다</div>';
- return h+D.map(L=>`<div class="row"><span>${L.name} <span class="mut">이자 월 ${Math.round(L.rate*100)}% · ${L.due>G.day?`${L.due-G.day}일 남음`:'<b style="color:#9e2f25">기한 지남</b>'}</span></span><button class="btn small" ${PL.gold<Math.ceil(L.owed)?'disabled':''} onclick="repay('${L.id}')">금 ${Math.ceil(L.owed)} 갚기</button></div>`).join('')+`<div class="mut" style="font-size:12px">빚이 있는 동안 빚 하나마다 매달 명성 −1</div>`}
+ return h+D.map(L=>`<div class="row"><span>${L.name}${L.gy&&!L.heir?` <span class="mut">(${L.gy.age}세)</span>`:''} <span class="mut">이자 월 ${Math.round(L.rate*100)}% · ${L.due>G.day?`${L.due-G.day}일 남음`:'<b style="color:#9e2f25">기한 지남</b>'}</span></span><button class="btn small" ${PL.gold<Math.ceil(L.owed)?'disabled':''} onclick="repay('${L.id}')">금 ${Math.ceil(L.owed)} 갚기</button>${L.gy&&!L.heir?`<button class="btn small" style="margin-left:4px" title="금 40 · 계책 판정" onclick="hireAssassin('${L.id}')">🗡 자객</button>`:''}</div>`).join('')+`<div class="mut" style="font-size:12px">빚이 있는 동안 빚 하나마다 매달 명성 −1</div>`}
 function buildIn(tid,b){const t=towns[tid];const [cost,days]=BUILD[b];if(PL.gold<cost){toastMsg(`금이 모자란다 (${cost})`);return}if((G.builds||[]).some(x=>x.tid===tid)){toastMsg('이미 공사 중이다');return}PL.gold-=cost;(G.builds=G.builds||[]).push({tid,b,ready:G.day+days,by:ME.id});news(`${t.name}에 ${b} 공사를 시작했다. ${days}일 뒤 완공.`,true);updTop();UI.refresh()}
 function buildDaily(){for(const x of [...(G.builds||[])]){if(G.day<x.ready)continue;G.builds.splice(G.builds.indexOf(x),1);const t=towns[x.tid];(t.extra=t.extra||[]).push(x.b);t.builtBy=x.by;if(x.b==='성벽'){t.wall=true;t.gar=null}news(`${t.name}의 ${x.b}이(가) 완공되었다.`,true,{cell:t.cell});mmDirty=true;dirty=true}}
 function buildHtml(t){const mk=myKey();if(!mk||ownerOf(GUN[t.gun])!==mk||holderOf(t.gun))return'';const have=cityBuilds(t);const q=(G.builds||[]).find(x=>x.tid===t.id);
