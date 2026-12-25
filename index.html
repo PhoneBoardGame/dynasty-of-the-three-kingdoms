@@ -177,6 +177,8 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
 #tutBox .tt{display:flex;justify-content:space-between;color:#e2c27a;gap:8px}#tutBox .tdots{display:flex;gap:3px;margin:5px 0}#tutBox .tdots i{flex:1;height:4px;border-radius:2px;background:#ffffff22}#tutBox .tdots i.d{background:#8fbf6a}#tutBox .tdots i.c{background:#e2c27a}
 #tutBox .tg{font-weight:700;font-size:14px;margin:4px 0 2px}#tutBox .td{line-height:1.5;opacity:.9}#tutBox .tr{margin-top:5px;color:#9fd08a;font-size:11.5px}
 @media (max-width:720px){#rbtns{position:fixed;top:54px;right:46px;flex-direction:column}.rbtn{width:32px;height:32px}#tutBox{max-width:200px;font-size:11.5px;padding:7px 9px}#tutBox .tg{font-size:13px}}
+
+.rmap{position:relative;margin:0 auto}.rnode{position:absolute;width:54px;text-align:center;cursor:pointer;font-size:11px;line-height:1.2}.rnode b{display:block;white-space:nowrap}.rnode small{display:block;font-size:10px;font-weight:700}.rnode.center{width:68px;cursor:default}.rnode.center b{font-size:13px}.rnode:hover b{color:#9e2f25}
 </style>
 </head>
 <body>
@@ -1223,7 +1225,7 @@ function dayTick(){if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.m
  for(const t of towns)if(t.raided>0)t.raided--;
  aiDaily();militaryDaily();
  if(facMap()){aiDefendDaily();for(const k of facKeys())if((G.day+hashStr(k))%30===0)lordMonthly(k)}
- govTick();wanderTick();if(facMap())fabDaily();
+ govTick();wanderTick();if(facMap()){fabDaily();missionDaily()}
  for(const a of G.armies){if(a.battle||a.rout>0)continue;const mv=a.fac==='pl'?PL.travel:a.travel;if(mv)continue;if(a.fac==='yt'?a.raid>0:UI.supply(a)==='원활')a.morale=Math.min(1,a.morale+.03)}
  if(G.day%5===0)for(const c of cells)if(c.terr==='scrub'&&c.scrubDay!=null&&G.day-c.scrubDay>=90)setTerr(c,'grass');
  if(MM)mmDirty=true;
@@ -1346,11 +1348,11 @@ for(const k in ACT_GX){const A=ACTS[k];if(!A)continue;const r0=A.r;A.r=x=>{goalX
 function personActs(c){const a=[];const near=c.loc===PL.loc;
  if((ME.kids||[]).includes(c.id)&&c.alive&&ME.heir!==c.id&&heirOrder()[0]!==c)a.push({n:'👑 후계자로 지명',d:'가문 명성 10 · 다른 자식들의 호감 -30',c:(PL.house||0)<10?`가문 명성 ${PL.house||0}/10`:true,r:()=>designateHeir(c.id)});
  if(!near)return a;
- a.push({n:'대화',d:'호감 상승 (7일마다)',c:(c.talk||-99)+7>G.day?'최근에 대화했다':true,r:()=>{c.talk=G.day;const g=Math.round(4+stat(ME,'매력')/3*R()+pk('talk'));c.op+=g;gainXp('매력',1);goalXp('talk',6);toastMsg(`${c.name}의 호감 +${g}`)}});
- a.push({n:'선물',d:'금 20 · 호감 +15',c:PL.gold<20?'금 부족':true,r:()=>{PL.gold-=20;c.op+=15;goalXp('talk',6);toastMsg(`${c.name}의 호감 +15`)}});
- if(!c.friend&&!PL.companions.includes(c.id))a.push({n:'친교 맺기',d:'호감 40 이상',c:c.op<40?`호감 ${c.op}/40`:true,r:()=>{c.friend=true;c.op+=10;news(`${c.name}와(과) 친구가 되었다.`,true)}});
- if(!PL.companions.includes(c.id)&&!c.office&&!c.king&&!c.govOf&&!c.kid&&c.g==='m'&&!['hejin','lingdi'].includes(c.id))a.push({n:'가신으로 등용',d:'호감 50 이상, 관직 또는 군세 필요',c:!(ME.office||PL.army!=null)?'관직이나 군세가 필요하다':c.op<50-pk('hire')?`호감 ${c.op}/${50-pk('hire')}`:true,r:()=>{if(c.generic||R()<.5+c.op/200){c.rel='가신';joinComp(c);goalXp('hire',20);news(`${c.name}이(가) 가신이 되었다.`,true)}else{toastMsg(`${c.name}이(가) 정중히 거절했다`);c.op-=5}}});
- if(c.g==='f'&&!c.spouse&&age(c)>=16&&!c.kid&&!ME.spouse)a.push({n:'혼인 제안',d:'호감 40 이상, 저택 필요',c:PL.mansion==null?'저택이 있어야 가정을 꾸릴 수 있다':c.op<40?`호감 ${c.op}/40`:PL.gold<50?'예물(금 50) 부족':true,r:()=>marry(c)});
+ a.push({n:'대화',d:'의견 상승 (7일마다)',c:(c.talk||-99)+7>G.day?'최근에 대화했다':true,r:()=>{c.talk=G.day;const g=Math.round(4+stat(ME,'매력')/3*R()+pk('talk'));addOp(c,ME,'즐거운 대화',g,360);gainXp('매력',1);goalXp('talk',6);toastMsg(`${c.name}의 의견 +${g}`)}});
+ a.push({n:'선물',d:'금 20 · 의견 +15',c:PL.gold<20?'금 부족':true,r:()=>{PL.gold-=20;addOp(c,ME,'선물을 받음',15,720);goalXp('talk',6);toastMsg(`${c.name}의 의견 +15`)}});
+ if(!c.friend&&!relOf(c,ME)&&!PL.companions.includes(c.id))a.push({n:'친교 맺기',d:'의견 40 이상',c:opn(c)<40?`의견 ${opn(c)}/40`:true,r:()=>{c.friend=true;setRel(c,ME,'친구');news(`${c.name}와(과) 친구가 되었다.`,true)}});
+ if(!PL.companions.includes(c.id)&&!c.office&&!c.king&&!c.govOf&&!c.kid&&c.g==='m'&&!['hejin','lingdi'].includes(c.id))a.push({n:'가신으로 등용',d:'의견 50 이상, 관직 또는 군세 필요',c:!(ME.office||PL.army!=null)?'관직이나 군세가 필요하다':opn(c)<50-pk('hire')?`의견 ${opn(c)}/${50-pk('hire')}`:true,r:()=>{if(c.generic||R()<.5+opn(c)/200){c.rel='가신';joinComp(c);goalXp('hire',20);news(`${c.name}이(가) 가신이 되었다.`,true)}else{toastMsg(`${c.name}이(가) 정중히 거절했다`);c.op-=5}}});
+ if(c.g==='f'&&!c.spouse&&age(c)>=16&&!c.kid&&!ME.spouse)a.push({n:'혼인 제안',d:'호감 40 이상, 저택 필요',c:PL.mansion==null?'저택이 있어야 가정을 꾸릴 수 있다':opn(c)<40?`의견 ${opn(c)}/40`:PL.gold<50?'예물(금 50) 부족':true,r:()=>marry(c)});
  return a}
 function marry(c){PL.gold-=50;ME.spouse=c.id;c.spouse=ME.id;c.title=ME.name+'의 부인';c.loc=towns[PL.mansion].cell;c.op+=20;news(`<b>${c.name}</b>와(과) 혼인했다!`,true);PL.prestige+=3;goalXp('family',30);UI.refresh()}
 
@@ -1940,8 +1942,9 @@ const UI={cur:null,stack:[],sel:null,preview:null,live:false,tab:null,last:{},pl
   h+=`<div style="margin:8px 0">`;
   if(mine){const md=isWater(cells[PL.loc])?'배':MODE_N[plMode()];const pa=plArmy();const gd=(ME.office?ME.office.salary:0)-PL.servants.reduce((s,k)=>s+SERV[k].w,0)-(pa&&!ME.office?Math.round(pa.troops/120):0);const pd=PL.decor.reduce((s,i)=>s+(i.pr||0),0);const sg=v=>(v>=0?'+':'')+v;
    h+=ico(ICON[md]||'🚶',md,PL.horse?'눌러서 말 보기':'이동',PL.horse?noteBtn('h:')+' style="cursor:pointer"':'')+(PL.horse?noteLine('h:',()=>horseNote()):'')}
-  else{const r=npcRes(c);h+=ico(ICON.금,`금 ${fmtN(r.g)}`,'금')+ico(ICON.명성,`명성 ${fmtN(r.p)}`,'명성')+ico('🏯',`가문 명성 ${fmtN(r.hs)}`,`${surOf(c)}씨 가문의 명성`)+ico(ICON.호감,`호감 ${c.op}`,'호감')}
-  if(!mine){const it=intentOf(c);if(it)h+=`<div class="row" style="margin-top:6px"><span>🎯 지금 하려는 일</span><b style="text-align:right">${it}</b></div>`;if(c.lord&&FAC(c.lord)&&FAC(c.lord).lc!==c.id)h+=`<div class="row"><span>소속</span><b>${facName(c.lord)}의 ${c.title||'장수'}${c.loy!=null&&(c.lord===myKey()||stat(ME,'계책')>=12)?' · 충성 '+c.loy:''}</b></div>`}
+  else{const r=npcRes(c);h+=ico(ICON.금,`금 ${fmtN(r.g)}`,'금')+ico(ICON.명성,`명성 ${fmtN(r.p)}`,'명성')+ico('🏯',`가문 명성 ${fmtN(r.hs)}`,`${surOf(c)}씨 가문의 명성`)+`<span class="ico" ${tip(opTip(c,ME))}>${ICON.호감} 의견 ${opn(c)}</span>`}
+  h+=`<button class="btn full" style="margin-top:6px" onclick="UI.relmap('${c.id}')"><span>🕸 관계도</span><span class="mut">${relList(c).length}명</span></button>`;
+  if(!mine){const it=intentOf(c);if(it)h+=`<div class="row" style="margin-top:6px"><span>🎯 지금 하려는 일</span><b style="text-align:right">${it}</b></div>`;if(c.lord&&FAC(c.lord)&&FAC(c.lord).lc!==c.id)h+=`<div class="row"><span>소속</span><b>${facName(c.lord)}의 ${c.title||'장수'}${c.loy!=null&&(c.lord===myKey()||stat(ME,'계책')>=12)?' · 충성 '+c.loy:''}</b></div>`;{const LL=leaderOf(c.lord);if(LL&&LL!==ME&&LL!==c)h+=`<div class="row" ${tip(opTip(c,LL))}><span>주군 ${LL.name}에 대한 의견</span><b style="color:${opCol(opinion(c,LL))}">${opinion(c,LL)}</b></div>`}}
   if(mine){tutFlag('me');if(UI_NOTE.k&&UI_NOTE.k.startsWith('s:'))tutFlag('stat');if(G.tut)setTimeout(tutCheck,0)}
   h+=`</div><div class="sec">능력치</div>${statGrid(c)}<div class="sec">특성</div>${traitIcons(c)}`;
   if(mine&&myKey())h+=`<div class="sec">영지</div>`+limitHtml(myKey());
@@ -2307,8 +2310,8 @@ function capImg(t,kind){const w=440,h=170;const fire=kind!=='점령';let s=`<svg
 function captureChoice(a,t){if(a._cap)return;a._cap=1;const pop=t.pop||5000;const g1=Math.round(pop/1000*3*(1+pk('loot'))),g2=Math.round(pop/1000*5*(1+pk('loot')));const fin=()=>{a._cap=0;a.order=null;a.siege=null;t.gar=null};
  const mk=myKey();const willOver=mk&&!facGuns(mk).includes(t.gun)&&facDirect(mk).length+1>facLimit(mk);
  showEvent(`${t.name} 함락`,`${capImg(t,'점령')}<b>${a.name}</b>이(가) <b>${t.name}</b>에 들어섰다. 백성들이 문을 닫고 숨죽여 기다린다.<br>고을 인구 ${fmtN(pop)}명.${willOver?`<br><b style="color:#9e2f25">⚠ 차지하면 직할지가 ${facDirect(mk).length+1}군이 되어 한계(${facLimit(mk)}군, ${facTitle(mk)})를 넘는다. 하급자에게 맡기면 한계에 들지 않는다.</b>`:''}`,[
-  {t:'🏯 점령한다',s:'고을을 그대로 내 영토로 삼는다 · 명성 +5, 가문 명성 +3',f:()=>{occupyGun(t.gun,a);goalXp('occupy',15);fin()}},
-  {t:'💰 약탈한 뒤 점령한다',s:`금 +${g1} · 인구 −15% · 30일 동안 약탈당함 · 명성 +1`,f:()=>{PL.gold+=g1;t.pop=Math.round(pop*.85);t.raided=Math.max(t.raided||0,30);occupyGun(t.gun,a);GUN[t.gun].ord=15;PL.prestige-=4;goalXp('occupy',10);goalXp('plot',5);fin()}},
+  {t:'🏯 점령한다',s:'고을을 그대로 내 영토로 삼는다 · 명성 +5, 가문 명성 +3',f:()=>{occupyGun(t.gun,a);goalXp('occupy',15);fin();setTimeout(()=>disposeLand(t,a),250)}},
+  {t:'💰 약탈한 뒤 점령한다',s:`금 +${g1} · 인구 −15% · 30일 동안 약탈당함 · 명성 +1`,f:()=>{PL.gold+=g1;t.pop=Math.round(pop*.85);t.raided=Math.max(t.raided||0,30);occupyGun(t.gun,a);GUN[t.gun].ord=15;PL.prestige-=4;goalXp('occupy',10);goalXp('plot',5);fin();setTimeout(()=>disposeLand(t,a),250)}},
   {t:'🔥 약탈만 한다',s:`금 +${g2} · 인구 −25% · 60일 동안 약탈당함 · 명성 −3 · 고을은 차지하지 않는다`,f:()=>{PL.gold+=g2;t.pop=Math.round(pop*.75);t.raided=Math.max(t.raided||0,60);addOrd(GUN[t.gun],-20);PL.prestige=Math.max(0,PL.prestige-3);news(`${a.name}이(가) ${t.name}을(를) 약탈했다. 금 +${g2}`,true);goalXp('plot',8);fin()}}])}
 // 공성 그림: 성벽을 사이에 둔 두 군세, 강·도로 반영
 function siegeSVG(t,a){const c=cells[t.cell];const W=400,H=230;const riv=!!(c.riv||c.terr==='bank'||t.port||c.nb.some(n=>isWater(cells[n])&&cells[n].terr!=='sea'));const road=c.nb.some(n=>onRoad(c.id,n));const gar=garOf(t);const S=a.siege||{};
@@ -2520,26 +2523,26 @@ function aiDefendDaily(){if(!facMap())return;for(const a of G.armies){if(a.fac!=
   const a=mkArmy({fac:'lord',lord:L.k,cmd:L.gen,name:(gc?gc.name:facName(L.k))+'의 군세',troops:L.n,cell:t.cell,comp:COMP.reg,q:.95});if(gc)gc.loc=t.cell;news(`${facName(L.k)}의 <b>${gc?gc.name:''}</b>이(가) ${t.name}에서 ${fmtN(L.n)}명의 군세를 이끈다.`,atWar(L.k,myKey()),{cell:t.cell})}}
 function aiCapture(a,t){const k=a.lord;const L=leaderOf(k);const pop=t.pop||5000;const loot=aggrOf(k)>.6||hasTraitSafe(L,'탐욕')||hasTraitSafe(L,'잔인');const prev=ownerOf(GUN[t.gun]);
  if(loot&&!hasTraitSafe(L,'인자')){FAC(k).gold+=Math.round(pop/1000*3);t.pop=Math.round(pop*.85);t.raided=Math.max(t.raided||0,30)}
- setOwner(t.gun,k);if(loot)GUN[t.gun].ord=15;a.order=null;a.siege=null;news(`<b>${facName(k)}</b>이(가) ${prev?facName(prev)+'의 ':''}<b>${t.name}</b>을(를) ${loot?'약탈하고 ':''}차지했다.`,prev===myKey()||k===myKey(),{cell:t.cell});if(prev===myKey())sfx('drum')}
+ setOwner(t.gun,k);if(loot)GUN[t.gun].ord=15;{const gen=C[a.cmd];if(gen&&gen.lord===k&&gen.id!==FAC(k).lc&&facDirect(k).length>facLimit(k)&&heldBy(gen.id).length<vassalCap(gen)){grantLand(t.gun,gen.id,true);addOp(gen,L,'땅을 받음',15,1800)}else if(gen&&gen.lord===k&&gen.id!==FAC(k).lc&&hasTraitSafe(gen,'야심'))addOp(gen,L,'공을 세운 땅을 받지 못함',-15,1800)}a.order=null;a.siege=null;news(`<b>${facName(k)}</b>이(가) ${prev?facName(prev)+'의 ':''}<b>${t.name}</b>을(를) ${loot?'약탈하고 ':''}차지했다.`,prev===myKey()||k===myKey(),{cell:t.cell});if(prev===myKey())sfx('drum')}
 // 플레이어에게 오는 제안 (게임을 멈추고 묻는다)
 function offerToPlayer(k,kind){const L=leaderOf(k);const nm={peace:'강화',ally:'동맹',nap:'불가침 조약'}[kind];
  showEvent(`${facName(k)}의 사신`,`${face(L,46)}<br><b>${L.name}</b>의 사신이 와서 <b>${nm}</b>을(를) 청한다.<br><span class="mut">호감 ${relOp(myKey(),k)} · 상대 전력 ${fmtN(Math.round(facPower(k)))} / 내 전력 ${fmtN(Math.round(facPower(myKey())))}</span>`,[
   {t:'받아들인다',s:kind==='peace'?'1년 동안 싸우지 않는다':kind==='ally'?'함께 싸운다 · 동맹이 공격받으면 참전':'1년 동안 서로 공격하지 않는다',f:()=>{if(kind==='peace')makePeace(k,myKey());else setPact(k,myKey(),kind)}},
   {t:'거절한다',s:'상대 호감 −10',f:()=>{dipOf(k,myKey()).op-=10}}])}
 // 플레이어의 외교 행동
-function plDip(k,kind){const mk=myKey();if(!mk){toastMsg('세력을 이끌어야 외교를 할 수 있다');return}const D=dipOf(mk,k);
+function plDip(k,kind){if(kind==='insult')tutFlag('insult');const mk=myKey();if(!mk){toastMsg('세력을 이끌어야 외교를 할 수 있다');return}const D=dipOf(mk,k);
  if(kind==='war'){const broke=D.st==='ally'||D.st==='nap'||D.until>G.day;const cbs=cbList(mk,k);showEvent('선전포고',`<b>${facName(k)}</b>에 선전포고한다.<br>${cbs.length?`명분: <b>${cbs.join(' · ')}</b>`:`<b style="color:#9e2f25">명분이 없다</b> — 내 모든 군의 민심 −20, 명성 −15, 모든 세력 호감 −15, 장수들의 충성이 특성에 따라 떨어진다 (정직 −20, 인자 −15 …)`}${broke?'<br><b style="color:#9e2f25">약속을 깨게 된다: 명성 −10, 모든 세력 호감 −10</b>':''}`,[{t:'선전포고한다',f:()=>{declareWar(mk,k);UI.refresh()}},{t:'그만둔다',f:()=>{}}]);return}
- if(kind==='insult'){tutFlag('insult');D.op-=25;grudge(k,mk,0);PL.prestige+=2;const L=leaderOf(k);news(`${L.name}에게 모욕적인 편지를 보냈다. 명성 +2, 상대 호감 −25`,true);if(aggrOf(k)>=.5&&R()<.3&&D.st!=='war')setTimeout(()=>declareWar(k,mk,'모욕에 대한 보복'),300);UI.refresh();return}
+ if(kind==='insult'){D.op-=25;grudge(k,mk,0);PL.prestige+=2;const L=leaderOf(k);news(`${L.name}에게 모욕적인 편지를 보냈다. 명성 +2, 상대 호감 −25`,true);if(aggrOf(k)>=.5&&R()<.3&&D.st!=='war')setTimeout(()=>declareWar(k,mk,'모욕에 대한 보복'),300);UI.refresh();return}
  if(PL.flags['dip'+k+G.m+G.y]){toastMsg('이번 달에는 이미 사신을 보냈다');return}PL.flags['dip'+k+G.m+G.y]=1;
  const ok=aiAccepts(k,mk,kind);const nm={peace:'강화',ally:'동맹',nap:'불가침'}[kind];
  if(ok){if(kind==='peace')makePeace(mk,k);else setPact(mk,k,kind);sfx('event')}else{toastMsg(`${facName(k)}이(가) ${nm} 제안을 거절했다`);D.op-=3}UI.refresh()}
 function dipHtml(k){const mk=myKey();if(!mk||k===mk)return'';const D=dipOf(mk,k);const op=relOp(mk,k);const th=sharedThreat(mk,k);const st=D.st;
  let h=`<div class="sec">외교</div><div class="row"><span>관계</span><b style="color:${st==='war'?'#9e2f25':st==='ally'?'#3f7a3a':''}">${DIP_N[st]}${D.until>G.day&&st!=='war'?` · ${D.until-G.day}일 남음`:''}</b></div><div class="row"><span>상대의 호감</span><b>${op}${D.gr[k]?` <span class="mut">(원한 ${Math.round(D.gr[k])})</span>`:''}</b></div><div class="row"><span>전력</span><b>${fmtN(Math.round(facPower(k)))} <span class="mut">/ 나 ${fmtN(Math.round(facPower(mk)))}</span></b></div><div class="row"><span>공동의 위협</span><b>${th?threatsOf(mk).filter(x=>threatsOf(k).includes(x)).map(facName).join('·'):'없음'}</b></div><div class="row"><span>성향</span><b>${aggrOf(k)>=.6?'호전적':aggrOf(k)>=.35?'기회를 엿봄':'수비적'}</b></div>`;
- const b=(kind,lab,sub,dis)=>`<button class="btn full" ${dis?'disabled':''} onclick="plDip('${k}','${kind}')"><span>${lab}</span><span class="mut">${sub}</span></button>`;
+ const b=(kind,lab,sub,dis)=>`<button class="btn full" ${dis?'disabled':''} onclick="${kind==='war'?`plDip('${k}','war')`:`dipStart('${k}','${kind}')`}"><span>${lab}</span><span class="mut">${sub}</span></button>`;
  {const cbs=cbList(mk,k);h+=`<div class="row"><span>명분</span><b style="color:${cbs.length?'#3f7a3a':'#9e2f25'}">${cbs.length?cbs.join(' · '):'없음'}</b></div>`;if(st!=='war'&&!cbs.length)h+=`<button class="btn full" onclick="fabricate('${k}')"><span>🗞 명분 만들기</span><span class="mut">금 30 · 60일 · 성공 ${Math.round(Math.min(95,(.4+stat(ME,'계책')*.025+(hasTraitSafe(ME,'기만')?.15:0)-(hasTraitSafe(ME,'정직')?.2:0))*100))}%${(G.fabs||[]).some(f=>f.a===mk&&f.b===k)?' · 진행 중':''}</span></button>`}
  if(st==='war')h+=b('peace','🕊 강화 제안',aiAccepts(k,mk,'peace')?'받아들일 듯하다':'거절할 듯하다');
  else{if(st!=='ally')h+=b('ally','🤝 동맹 제안',op>=40&&th?'받아들일 듯하다':`호감 40과 공동의 위협 필요`);if(st==='peace')h+=b('nap','📜 불가침 제안',op>=10?'1년':'호감 10 필요');h+=b('war','⚔ 선전포고',(st!=='peace'||D.until>G.day?'약속을 깬다 · ':'')+(cbList(mk,k).length?'명분 있음':'명분 없음'))}
- h+=b('insult','✉ 모욕하기','명성 +2 · 호감 −25');return h}
+ h+=b('insult','✉ 모욕하기','명성 +2 · 호감 −25 · 사신 또는 직접');return h}
 // ===== 상급자: 10일마다 지역 관리 =====
 function govTick(){for(const id in GUN){const g=GUN[id];const c=C[g.gov];if(!c||!c.alive||c===ME||(G.day+hashStr(id))%10)continue;
  const adm=stat(c,'관리'),cmd=stat(c,'통솔');const thr=threatNear(id);const S={
@@ -2622,8 +2625,74 @@ function ordHtml(gid){const g=GUN[gid];const o=ordOf(g);const col=o<30?'#9e2f25'
  if(g.occ)h+=`<div class="row"><span>점령지</span><b style="color:${occAtWar(g)?'#9e2f25':''}">${facName(g.occ)}에게서 빼앗음 · ${occAtWar(g)?'전쟁 중: 민심 매달 −3, 수입 −50%, 징집 불가':'내정 중: 민심 50이 되면 온전한 영지'}</b></div>`;
  if(mine)h+=`<button class="btn full" onclick="pacify('${gid}')"><span>🙏 선무 — 백성을 달랜다</span><span class="mut">금 20 · 민심 +10 (이곳에 있으면 +15)</span></button>`;return h}
 function wwHtml(k){const F=FAC(k);if(!F)return'';const w=Math.round(F.ww||0);return`<div class="row"><span>전쟁 피로도</span><b style="color:${w>=80?'#9e2f25':w>=50?'#b0802a':''}">${w}${w>=80?' · 민심·충성 매달 −3':w>=50?' · 민심·충성 매달 −1':''}</b></div>`}
+
+// ===== 인물의 관계와 의견 =====
+const REL_V={의형제:40,친구:20,'스승':15,'제자':15,라이벌:-30,양부:20,양자:20,친척:25};
+const REL_SEED=[['liubei','guanyu','의형제'],['liubei','zhangfei','의형제'],['guanyu','zhangfei','의형제'],['lushi','liubei','스승'],['lushi','gongsunzan','스승'],['liubei','gongsunzan','친구'],
+ ['sunce','zhouyu','의형제'],['lusu','zhouyu','친구'],['zhouyu','zhugeliang','라이벌'],['caocao','yuanshao','라이벌'],['dongzhuo','lvbu','양자'],['caocao','xiahoudun','친척'],['caocao','xiahouyuan','친척'],['caocao','caoren','친척'],
+ ['yuanshao','yuanshu','라이벌'],['sunjian','sunce','친척'],['sunce','sunquan','친척'],['liubei','zhaoyun','친구'],['zhangliao','gaoshun','친구'],['huanggai','chengpu','친구']];
+const REL_REV={스승:'제자',제자:'스승',양자:'양부',양부:'양자'};
+function relOf(a,b){if(!a||!b)return null;const R=a.rels;return R&&R[b.id]||null}
+function setRel(a,b,r){a.rels=a.rels||{};b.rels=b.rels||{};a.rels[b.id]=r;b.rels[a.id]=REL_REV[r]||r}
+function initRels(){for(const [x,y,r] of REL_SEED)if(C[x]&&C[y])setRel(C[x],C[y],r);for(const c of Object.values(C))if(c.friend&&ME&&!relOf(c,ME))setRel(c,ME,'친구')}
+function famRel(a,b){if(a.spouse===b.id||b.spouse===a.id)return'배우자';if(a.father===b.id||a.mother===b.id)return'부모';if(b.father===a.id||b.mother===a.id)return'자녀';if(a.father&&a.father===b.father)return'형제';if(ME&&PL&&((a===ME&&(PL.concs||[]).includes(b.id))||(b===ME&&(PL.concs||[]).includes(a.id))))return'첩';return null}
+function addOp(a,b,t,v,days){G.opm=G.opm||{};const k=a.id+'>'+b.id;const L=G.opm[k]=G.opm[k]||[];L.push({t,v,u:days?G.day+days:0});if(L.length>12)L.shift()}
+function opParts(a,b){const P=[];if(!a||!b||a===b)return P;const tc=traitCompat(a,b);if(tc)P.push(['성격 궁합',tc]);const f=famRel(a,b);if(f)P.push([f,25]);const r=relOf(a,b);if(r&&REL_V[r]!=null)P.push([r,REL_V[r]]);
+ const lordA=a.lord||(a===ME?null:null);if(a.lord&&FAC(a.lord)&&FAC(a.lord).lc===b.id)P.push(['나의 주군',10]);else if(b.lord&&FAC(b.lord)&&FAC(b.lord).lc===a.id)P.push(['나의 신하',10]);else if(a.lord&&a.lord===b.lord)P.push(['같은 주군의 동료',5]);
+ if(ME&&b===ME&&PL&&PL.companions.includes(a.id))P.push(['동료로 함께함',10]);
+ if(b===ME&&a.op)P.push(['지난 교류',Math.round(a.op)]);
+ for(const m of (G.opm||{})[a.id+'>'+b.id]||[])if(!m.u||m.u>G.day)P.push([m.t,m.v]);return P}
+function opinion(a,b){return clamp(Math.round(opParts(a,b).reduce((s,p)=>s+p[1],0)),-100,100)}
+function opn(c){return opinion(c,ME)}
+function opTip(a,b){const P=opParts(a,b);return`${a.name} → ${b.name} 의견 ${opinion(a,b)}`+(P.length?'\n'+P.map(p=>`${p[0]}\t${p[1]>0?'+':''}${p[1]}`).join('\n'):'\n특별한 것 없음')}
+function opCol(v){return v>=30?'#3f8a4a':v>=0?'#8a8a6a':v>-30?'#b0802a':'#9e2f25'}
+function relList(c){const S=new Map();const add=(x,lab)=>{if(x&&x!==c&&x.alive!==undefined&&!S.has(x.id))S.set(x.id,[x,lab])};
+ for(const x of Object.values(C)){if(!x.alive)continue;const f=famRel(c,x);if(f)add(x,f)}
+ for(const id in (c.rels||{}))if(C[id]&&C[id].alive)add(C[id],c.rels[id]);
+ if(c.lord&&FAC(c.lord)){const L=leaderOf(c.lord);if(L!==c)add(L,'주군');else for(const o of lordOfficers(c.lord).slice(0,6))add(o,'신하')}
+ if(c===ME&&PL)for(const id of PL.companions)add(C[id],'동료');
+ if(ME&&c!==ME&&!S.has(ME.id))add(ME,'나');return[...S.values()].slice(0,16)}
+UI.relmap=function(cid){const c=C[cid];const L=relList(c);const W=340,R=128,cx=W/2,cy=W/2;let svg=`<svg width="${W}" height="${W}" style="position:absolute;left:0;top:0">`;let nodes='';
+ L.forEach(([x,lab],i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(1,L.length);const px=cx+Math.cos(a)*R,py=cy+Math.sin(a)*R;const o1=opinion(c,x),o2=opinion(x,c);const col=opCol((o1+o2)/2);
+  svg+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${col}" stroke-width="${Math.abs(o1+o2)>60?4:2.5}" opacity=".85"/><text x="${(cx+px)/2}" y="${(cy+py)/2-3}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}" stroke="#f6ecd5" stroke-width="3" paint-order="stroke">${lab}</text>`;
+  nodes+=`<div class="rnode" style="left:${px-27}px;top:${py-30}px" onclick="UI.person('${x.id}')" ${tip(opTip(c,x)+'\n\n'+opTip(x,c))}>${face(x,40)}<b>${x.name}</b><small style="color:${opCol(o1)}">${o1>0?'+':''}${o1} / ${o2>0?'+':''}${o2}</small></div>`});
+ svg+='</svg>';const h=`<div class="mut" style="font-size:12px;margin-bottom:6px">선 색은 서로의 의견. 숫자는 ‘${c.name}의 의견 / 상대의 의견’. 인물을 누르면 그 인물로 간다.</div><div class="rmap" style="width:${W}px;height:${W}px">${svg}<div class="rnode center" style="left:${cx-34}px;top:${cy-38}px">${face(c,56)}<b>${c.name}</b></div>${nodes}</div>${L.length?'':'<div class="mut">알려진 관계가 없다</div>'}`;
+ UI.open('🕸 관계도 · '+c.name,h,()=>UI.relmap(cid),false)};
+// ===== 외교 사절 =====
+function envoyChance(k,from,env,personal){const L=leaderOf(k);const base=aiAccepts(k,from,personal&&personal.kind||'ally')?.85:.15;return clamp(base+(stat(env,'매력')-10)*.02+opinion(L,env)/200+(personal?.1:0),.02,.97)}
+function dipStart(k,kind){const mk=myKey();if(!mk){toastMsg('세력을 이끌어야 외교를 할 수 있다');return}const L=leaderOf(k);const nm={ally:'동맹 제안',nap:'불가침 제안',peace:'강화 제안',insult:'모욕'}[kind];
+ const cap=TOWNBY[FAC(k).cap];const D=daysFrom(PL.loc,'walk',90);const me=Math.ceil(D[cap.cell]||30);const subs=mySubs().filter(c=>!G.armies.some(a=>a.cmd===c.id)&&!(G.missions||[]).some(m=>m.env===c.id));
+ const opts=[{t:`🚶 직접 간다 — ${cap.name}까지 약 ${me}일`,s:'도착하면 게임을 멈추고 어떻게 할지 고른다',f:()=>{(G.missions=G.missions||[]).push({k,kind,env:ME.id,personal:true,cell:cap.cell});const p=findPath(PL.loc,cap.cell,plMode());if(p)startTravel(PL,p.path,plMode());news(`${L.name}을(를) 만나러 ${cap.name}(으)로 떠났다. (${nm})`,true)}}];
+ for(const c of subs.slice(0,4)){const d=Math.ceil(daysFrom(c.loc!=null?c.loc:PL.loc,'walk',90)[cap.cell]||30);opts.push({t:`✉ ${c.name}을(를) 사신으로 보낸다 — 약 ${d}일`,s:`매력 ${stat(c,'매력')} · ${L.name}의 의견 ${opinion(L,c)} · 성공 약 ${Math.round(envoyChance(k,mk,c,kind==='insult'?null:{kind})*100)}%`,f:()=>{(G.missions=G.missions||[]).push({k,kind,env:c.id,arrive:G.day+d});c.intent=`${facName(k)}에 사신으로 가는 중`;news(`${c.name}을(를) ${facName(k)}에 사신으로 보냈다. (${nm}, 약 ${d}일)`,true)}})}
+ opts.push({t:'그만둔다',f:()=>{}});showEvent(`${facName(k)}에 ${nm}`,`누가 ${L.name}에게 갈까?`,opts)}
+function missionResult(m,ok,how){if(m.kind==='insult')tutFlag('insult');const mk=myKey();const k=m.k;const L=leaderOf(k);const env=C[m.env];const D=dipOf(mk,k);
+ if(m.kind==='insult'){D.op-=25;addOp(L,ME,'모욕을 받음',-25,1800);PL.prestige+=2;news(`${env===ME?'내가':env.name+'이(가)'} ${L.name}을(를) 모욕했다. 명성 +2`,true);if(aggrOf(k)>=.5&&R()<.3&&D.st!=='war')declareWar(k,mk,'모욕에 대한 보복');return}
+ const nm={ally:'동맹',nap:'불가침',peace:'강화'}[m.kind];
+ if(ok){if(m.kind==='peace')makePeace(mk,k);else setPact(mk,k,m.kind);addOp(L,env,'사신으로서의 언변',5,720);sfx('event')}else{D.op-=3;news(`${L.name}이(가) ${nm} 제안을 거절했다.${how?' ('+how+')':''}`,true)}}
+function missionDaily(){for(const m of [...(G.missions||[])]){if(m.personal){if(PL.loc===m.cell&&!PL.travel&&!PL.busy){G.missions.splice(G.missions.indexOf(m),1);personalVisit(m)}continue}
+ if(G.day<m.arrive)continue;G.missions.splice(G.missions.indexOf(m),1);const env=C[m.env];if(!env||!env.alive)continue;if(m.kind==='insult'){missionResult(m,true);continue}
+ const p=envoyChance(m.k,myKey(),env,{kind:m.kind});missionResult(m,R()<p,`사신 ${env.name}`);env.intent=null;gainXpC(env,'매력')}}
+function gainXpC(c,k){if(c===ME)gainXp(k,2)}
+function personalVisit(m){const k=m.k;const L=leaderOf(k);const mk=myKey();const nm={ally:'동맹',nap:'불가침',peace:'강화',insult:'모욕'}[m.kind];
+ if(m.kind==='insult'){showEvent(`${L.name}의 앞에서`,`${face(L,46)}<br>${L.name}의 면전에 섰다.`,[{t:'면전에서 모욕한다',s:'명성 +3 · 상대 의견 −35',f:()=>{missionResult(m,true);PL.prestige+=1;addOp(L,ME,'면전에서 모욕당함',-10,1800)}},{t:'그냥 돌아간다',f:()=>{}}]);return}
+ const p0=envoyChance(k,mk,ME,{kind:m.kind});const pr=facPower(mk)/Math.max(1,facPower(k));
+ showEvent(`${L.name}을(를) 만나다`,`${face(L,46)}<br><b>${L.name}</b>이(가) 나를 맞았다. ${nm}을(를) 청하러 왔다.<br><span class="mut">${L.name}의 나에 대한 의견 ${opinion(L,ME)} · 세력 호감 ${relOp(k,mk)}</span>`,[
+  {t:'🙇 정중히 청한다',s:`매력 판정 · 성공 약 ${Math.round(p0*100)}%`,f:()=>missionResult(m,R()<p0,'정중한 청')},
+  {t:'🎁 예물을 바친다',s:`금 50 · 성공 약 ${Math.round(Math.min(.97,p0+.25)*100)}%`,f:()=>{if(PL.gold<50){toastMsg('금이 모자란다');missionResult(m,R()<p0);return}PL.gold-=50;addOp(L,ME,'예물을 받음',10,720);missionResult(m,R()<Math.min(.97,p0+.25),'예물')}},
+  {t:'⚔ 힘으로 압박한다',s:`전력 ${fmtN(Math.round(facPower(mk)))} 대 ${fmtN(Math.round(facPower(k)))} · 성공 약 ${Math.round(clamp((pr-1)*.4,0,.85)*100)}% · 실패하면 의견 −15`,f:()=>{const ok=R()<clamp((pr-1)*.4,0,.85);if(!ok)addOp(L,ME,'협박당함',-15,1800);missionResult(m,ok,'압박')}},
+  {t:'그냥 돌아간다',f:()=>{}}])}
+// ===== 점령지 처분 =====
+function disposeLand(t,a){const g=GUN[t.gun];const mk=myKey();const ps=plSide();if(!ps)return;const gen=a.fac==='pl'?null:C[a.cmd];
+ if(mk){if(!gen||gen===ME)return;const dir=facDirect(mk).length;
+  showEvent(`${g.full}의 처분`,`${face(gen,44)}<br><b>${gen.name}</b>이(가) 이끈 군세가 차지한 땅이다. 누가 다스릴까?<br><span class="mut">직할지 ${dir} / 한계 ${facLimit(mk)} · ${gen.name}의 의견 ${opn(gen)}</span>`,[
+   {t:'🏛 직할령으로 편입한다',s:`${gen.name}: ${hasTraitSafe(gen,'야심')?'야심 −15':hasTraitSafe(gen,'탐욕')?'탐욕 −10':(hasTraitSafe(gen,'겸손')||hasTraitSafe(gen,'정직'))?'개의치 않는다':'−3'}`,f:()=>{const v=hasTraitSafe(gen,'야심')?-15:hasTraitSafe(gen,'탐욕')?-10:(hasTraitSafe(gen,'겸손')||hasTraitSafe(gen,'정직'))?0:-3;if(v){addOp(gen,ME,'공을 세운 땅을 받지 못함',v,1800);gen.loy=Math.max(0,loyOf(gen)+Math.round(v/2))}}},
+   {t:`🏯 ${gen.name}에게 맡긴다`,s:'봉신이 된다 · 충성 +15 · 의견 +15',f:()=>{grantLand(t.gun,gen.id);addOp(gen,ME,'땅을 받음',15,1800)}}]);return}
+ const L=leaderOf(ps);const T=[['의심',-20],['탐욕',-15],['야심',-10],['오만',-10],['관대',0]];let v=-5;for(const [tr,x] of T)if(hasTraitSafe(L,tr)){v=x;break}
+ showEvent(`${g.full}의 처분`,`${face(L,44)}<br>내 군세가 <b>${g.full}</b>을(를) 차지했다. 주군 <b>${L.name}</b>은(는) 어떻게 생각할까?<br><span class="mut">${L.name}의 나에 대한 의견 ${opn(L)}</span>`,[
+  {t:'🏯 내 봉지로 삼는다',s:`명성 +3 · ${L.name}의 의견 ${v>0?'+':''}${v}${v===0?' (관대하다)':''}`,f:()=>{g.holder=ME.id;g.gov=ME.id;ME.lord=ps;PL.prestige+=3;if(v)addOp(L,ME,'땅을 제 것으로 삼음',v,1800);news(`${g.full}을(를) 내 봉지로 삼았다.`,true);colCache=null;updTop()}},
+  {t:`🙇 주군 ${L.name}에게 바친다`,s:`명성 +1 · ${L.name}의 의견 +10`,f:()=>{PL.prestige+=1;addOp(L,ME,'땅을 바침',10,1800)}}])}
 // ===== 봉신과 위임지 =====
-function holderOf(gid){const g=GUN[gid];const h=g.holder&&C[g.holder];const k=ownerOf(g);if(!h)return null;if(!h.alive||!k||(h.lord!==k&&!(k===myKey()&&PL.companions.includes(h.id)))){g.holder=null;return null}return h}
+function holderOf(gid){const g=GUN[gid];const h=g.holder&&C[g.holder];const k=ownerOf(g);if(!h)return null;if(!h.alive||!k||(h.lord!==k&&!(k===myKey()&&PL.companions.includes(h.id))&&!(h===ME&&plSide()===k))){g.holder=null;return null}return h}
 function facDirect(k){return facGuns(k).filter(id=>!holderOf(id))}
 function facVassal(k){return facGuns(k).filter(id=>holderOf(id))}
 function heldBy(cid){return Object.keys(GUN).filter(id=>GUN[id].holder===cid&&holderOf(id))}
@@ -2631,10 +2700,10 @@ function vassalCap(c){return Math.max(3,rankLimit(c.title))}
 function mySubs(){const mk=myKey();const ids=new Set(PL.companions);if(mk)for(const c of Object.values(C))if(c.alive&&c.lord===mk&&c!==ME)ids.add(c.id);return [...ids].map(i=>C[i]).filter(c=>c&&c.alive&&age(c)>=16&&c!==ME)}
 function loyOf(c){if(c.loy==null&&c.lord&&FAC(c.lord))initLoy(c,c.lord);return c.loy??50}
 function grantLand(gid,cid,quiet){const g=GUN[gid];const c=C[cid];const k=ownerOf(g);if(!c||!k)return;g.holder=cid;g.gov=cid;c.lord=k;if(rankLimit(c.title)<3)c.title=g.full.replace(/군$|국$/,'')+' '+(g.type==='국'?'상':'태수');
- initLoy(c,k);c.loy=Math.min(100,c.loy+15);colCache=null;mmDirty=true;
+ initLoy(c,k);c.loy=Math.min(100,c.loy+15);{const L=leaderOf(k);if(L&&L!==c)addOp(c,L,'영지를 받음',15,1800)}colCache=null;mmDirty=true;
  if(!quiet)news(`<b>${c.name}</b>에게 <b>${g.full}</b>을(를) 맡겼다. ${c.name}이(가) 봉신이 되었다.`,k===myKey(),{cell:g.seatCell,chars:[cid]});if(k===myKey()){sfx('event');updTop();UI.refresh()}}
 function revokeLand(gid){const g=GUN[gid];const c=holderOf(gid);if(!c)return;const k=ownerOf(g);g.holder=null;g.gov=k===myKey()?ME.id:(FAC(k)&&FAC(k).lc)||g.gov;
- c.loy=Math.max(0,loyOf(c)-30);news(`<b>${c.name}</b>에게서 <b>${g.full}</b>을(를) 거둬들였다.`,k===myKey(),{cell:g.seatCell,chars:[c.id]});
+ c.loy=Math.max(0,loyOf(c)-30);{const L=leaderOf(k);if(L)addOp(c,L,'영지를 빼앗김',-30,3600)}news(`<b>${c.name}</b>에게서 <b>${g.full}</b>을(를) 거둬들였다.`,k===myKey(),{cell:g.seatCell,chars:[c.id]});
  if(loyOf(c)<20&&hasTraitSafe(c,'야심')&&R()<.3&&heldBy(c.id).length){rebelLand(c);return}
  if(loyOf(c)<20&&hasTraitSafe(c,'야심')&&R()<.3){g.holder=c.id;rebelLand(c);return}
  if(k===myKey()){updTop();UI.refresh()}}
@@ -2704,7 +2773,7 @@ function startGame(cid,hist,sid){G.levies=[];G.engines=[];sid=sid||'yellow';
  PL.onStep=n=>{PL.loc=n;const pa=plArmy();if(pa){pa.cell=n;if(G.armies.some(a=>a.cell===n&&a!==pa&&hostile(a,pa)&&a.rout<=0))PL.stopNow=true}onPlStep(n)};
  Object.defineProperty(PL,'cell',{get(){return PL.loc},set(v){PL.loc=v}});
  if(!hist&&sid==='yellow'){C.guanyu.hidden=false;C.zhangfei.hidden=false;C.guanyu.loc=TOWNBY['해현'].cell;C.zhangfei.loc=TOWNBY['탁현'].cell}
- initArmies();initAI();
+ initArmies();initAI();initRels();
  if(sid==='yellow'&&cid==='caocao'){ME.office={title:'기도위',gun:'henan',salary:30,duty:'기병 조련'};PL.mansion=TOWNBY['낙양 북부'].id;TOWNBY['낙양 북부'].builds.push('저택');ME.spouse='dingfuren';C.dingfuren.spouse='caocao';PL.concs=['bianfuren'];ME.kids=['caoang'];C.caoang.focus='무예';PL.servants=['집사'];
   PL.items.push(Object.assign({uid:'i0'},ITEMS.서화));PL.decor.push(Object.assign({uid:'i1'},ITEMS.병풍))}
  if(sid!=='yellow'){PL.gold=sid==='three'?(cid==='caocao'?1500:600):(cid==='caocao'?500:300);PL.prestige=sid==='three'?(cid==='caocao'?200:120):(cid==='caocao'?80:60);PL.hasHorse=true;PL.horse=PL.horse||(cid==='liubei'?newHorse('적로',true):cid==='caocao'?newHorse('조황비전',true):cid==='lvbu'?newHorse('적토마',true):newHorse());PL.house=sid==='three'?60:35;
