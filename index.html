@@ -176,7 +176,7 @@ img.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;margi
 #tutBox{background:linear-gradient(180deg,#232a36,#161a21);border:1px solid var(--gold3);border-radius:8px;padding:9px 11px;color:#eadfc6;font-size:12.5px;max-width:250px;box-shadow:0 4px 14px #000a;pointer-events:auto}
 #tutBox .tt{display:flex;justify-content:space-between;color:#e2c27a;gap:8px}#tutBox .tdots{display:flex;gap:3px;margin:5px 0}#tutBox .tdots i{flex:1;height:4px;border-radius:2px;background:#ffffff22}#tutBox .tdots i.d{background:#8fbf6a}#tutBox .tdots i.c{background:#e2c27a}
 #tutBox .tg{font-weight:700;font-size:14px;margin:4px 0 2px}#tutBox .td{line-height:1.5;opacity:.9}#tutBox .tr{margin-top:5px;color:#9fd08a;font-size:11.5px}
-@media (max-width:720px){#rbtns{position:fixed;top:54px;right:46px;flex-direction:column}.rbtn{width:32px;height:32px}#tutBox{max-width:200px;font-size:11.5px;padding:7px 9px}#tutBox .tg{font-size:13px}}
+@media (max-width:720px){body.bk #rbtns{display:none}#rbtns{position:fixed;top:54px;right:46px;flex-direction:column}.rbtn{width:32px;height:32px}#tutBox{max-width:200px;font-size:11.5px;padding:7px 9px}#tutBox .tg{font-size:13px}}
 
 .rmap{position:relative;margin:0 auto}.rnode{position:absolute;width:54px;text-align:center;cursor:pointer;font-size:11px;line-height:1.2}.rnode b{display:block;white-space:nowrap}.rnode small{display:block;font-size:10px;font-weight:700}.rnode.center{width:68px;cursor:default}.rnode.center b{font-size:13px}.rnode:hover b{color:#9e2f25}
 </style>
@@ -1237,7 +1237,7 @@ function monthly(){
  for(const id in GUN){const g=GUN[id];const gv=C[g.gov];const adm=gv?stat(gv,'관리'):8,cmd=gv?stat(gv,'통솔'):8;
   g.dev.agri=clamp(g.dev.agri+.15+(adm-8)*.04,0,100);g.dev.comm=clamp(g.dev.comm+.12+(adm-8)*.04,0,100);g.dev.mil=clamp(g.dev.mil+.08+(cmd-8)*.03,0,100);g.levyMax=Math.round(400+g.dev.mil*60+g.cells.length*20)}
  // 관직 업무
- if(ME.office){const o=ME.office,g=GUN[o.gun];const key=DUTY[o.duty];const k=key==='mil'?stat(ME,'통솔'):stat(ME,'관리');const inc=.5+k/12;g.dev[key]=clamp(g.dev[key]+inc,0,100);PL.gold+=o.salary;gainXp(key==='mil'?'통솔':'관리',2);
+ if(ME.office){const o=ME.office,g=GUN[o.gun];const key=DUTY[o.duty]||(/주둔|호위|지휘|수군|조련/.test(o.duty||'')?'mil':/보좌|감독|순찰/.test(o.duty||'')?'comm':'agri');const k=key==='mil'?stat(ME,'통솔'):stat(ME,'관리');const inc=.5+k/12;g.dev[key]=clamp(g.dev[key]+inc,0,100);PL.gold+=o.salary;gainXp(key==='mil'?'통솔':'관리',2);
   news(`관직 업무(${o.duty}): ${g.full} ${key==='mil'?'군사':key==='comm'?'상업':'농업'} 개발 +${inc.toFixed(1)}, 녹봉 ${o.salary}금`);
   if(R()<.45)setTimeout(officeEvent,10)}
  // 하인 급료, 장식 명성
@@ -2466,7 +2466,8 @@ function aiOrder(a,cell,enemy,why){const c=C[a.cmd];if(c&&!obeys(c,c.loy??60)){i
  orderCore(a,cell,enemy);if(c)c.intent=why||`${cells[cell].name}(으)로 ${({move:'진군',attack:'공격',take:'점령',siege:'공성'})[a.order&&a.order.t]||'진군'}`}
 // ===== 군웅의 한 달 =====
 function initAI(){if(!facMap())return;G.dip=G.dip||{};G.aiLevies=G.aiLevies||[];
- for(const k of facKeys()){const F=FAC(k);const L=leaderOf(k);const lt=(LEAD_T[SC.id]||{})[k];if(lt&&L!==ME)L.title=lt;F.g0=F.g0||facGuns(k).length;if(F.gold==null)F.gold=80+F.g0*12;if(k===myKey())continue;
+ const armyGold={};for(const x of SC.armies||[])armyGold[x[0]]=(armyGold[x[0]]||0)+x[2]/120*12;
+ for(const k of facKeys()){const F=FAC(k);const L=leaderOf(k);const lt=(LEAD_T[SC.id]||{})[k];if(F.gold==null&&armyGold[k])F.gold=Math.round(80+(facGuns(k).length)*12+armyGold[k]);if(lt&&L!==ME)L.title=lt;F.g0=F.g0||facGuns(k).length;if(F.gold==null)F.gold=80+F.g0*12;if(k===myKey())continue;
   if(lordOfficers(k).length<2){const capT=TOWNBY[F.cap];for(let i=lordOfficers(k).length;i<2+Math.floor(F.g0/6);i++){const x=genChar({loc:capT.cell,title:'장수',born:G.y-ri(22,45)});x.lord=k;x.st[1]=Math.max(x.st[1],ri(8,15))}}
   for(const c of lordOfficers(k))initLoy(c,k);chooseGoal(L)}
  if(SC.members)for(const k in SC.members)if(FAC(k))for(const id of SC.members[k])if(C[id]&&C[id].alive){C[id].lord=k;C[id].hidden=false;if(C[id]!==ME)initLoy(C[id],k)}
@@ -2749,7 +2750,7 @@ function intentOf(c){if(!c||c===ME)return null;const mineSide=(c.lord&&c.lord===
 // ================= 시작 =================
 let selC='liubei',selS='yellow';
 function renderStart(){if($('#swTut').classList.contains('on')){renderTut();return}if(!SCENS[selS])selS='yellow';const S=SCENS[selS];
- $('#scRow').innerHTML=Object.values(SCENS).map(x=>`<div class="card sc ${x.id===selS?'sel':''}" data-s="${x.id}"><b>${x.n}</b><span class="yr">${x.y}년 ${x.m}월</span></div>`).join('');
+ $('#scRow').innerHTML=Object.values(SCENS).sort((a,b)=>a.y-b.y||a.m-b.m).map(x=>`<div class="card sc ${x.id===selS?'sel':''}" data-s="${x.id}"><b>${x.n}</b><span class="yr">${x.y}년 ${x.m}월</span></div>`).join('');
  $('#scDesc').textContent=S.d;
  $('#chRow').innerHTML=`<div class="card ch off" data-tip="지도에서 아무 인물이나 고른다 (준비 중)"><span style="font-size:24px;line-height:44px">🗺</span><b>지도에서<br>선택</b></div>`+Object.keys(S.ch).map(k=>`<div class="card ch ${k===selC?'sel':''}" data-c="${k}">${face(C[k],44)}<b>${C[k].name}</b><span class="chip">${S.ch[k].chip}</span></div>`).join('');
  $('#chDesc').textContent=S.ch[selC]?S.ch[selC].d:'';
