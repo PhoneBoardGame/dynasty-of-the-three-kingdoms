@@ -1070,7 +1070,7 @@ function raiseFor(gid,auto){const g=GUN[gid];const n=Math.round(g.levy);if(n<50)
 
 
 // ================= 시간 =================
-const END_Y=280;
+const END_Y=284,END_M=2;
 function tick(){if(G.over)return;
  G.hour++;if(G.hour>=24){G.hour=0;dayTick()}
  const rate=moveRate(true);const pa0=plArmy();
@@ -1228,7 +1228,7 @@ function repursue(){const t=G.armies.find(a=>a.id===PL.pursue.id);if(!t){PL.purs
  if(PL.pursue.last===t.cell&&PL.travel)return;PL.pursue.last=t.cell;const p=findPath(PL.loc,t.cell,'army');if(!p){PL.pursue=null;toastMsg('추적할 길이 없다');return}
  if(PL.pursue.mode==='follow'&&p.path.length<=2){PL.travel=null;return}startTravel(PL,p.path,'army')}
 function dayTick(){if(PL&&plArmy()&&PL.travel)goalXp('march',3);INFL=null;if(G.mode==='realm')colCache=null;
- G.day++;G.d++;if(G.d>30){G.d=1;G.m++;if(G.m>12){G.m=1;G.y++;yearly()}monthly()}
+ G.day++;G.d++;if(G.d>30){G.d=1;G.m++;if(G.m>12){G.m=1;G.y++;yearly()}if(G.y>END_Y||(G.y===END_Y&&G.m>=END_M)){G.over=true;G.play=false;setTimeout(()=>gameEnd(),0);return}monthly();unifyCheck()}
  for(const t of towns)if(t.raided>0)t.raided--;
  aiDaily();militaryDaily();
  if(facMap()){aiDefendDaily();for(const k of facKeys())if((G.day+hashStr(k))%30===0)lordMonthly(k)}
@@ -1267,13 +1267,28 @@ function monthly(){
  // YT 신규 봉기
  if(G.y===184&&!G.flags.zjDead&&R()<.5){const zs=['ji','qing','yu','yan','jing','you'];const z=pick(zs);const vs=towns.filter(t=>GUN[t.gun].prov===z&&t.tier===0);const v=pick(vs);if(v){const cm=genChar({loc:v.cell,fac:'yt',title:'황건적 두령'});mkArmy({fac:'yt',cmd:cm.id,name:cm.name+'의 황건적',troops:ri(1500,4500),cell:v.cell,q:.45,zone:[z]});news(`${GUN[v.gun].full}에서 새로운 황건적 무리가 일어났다.`,false,{cell:v.cell,chars:[cm.id]})}}
 }
-function gameEnd(){G.over=true;G.play=false;G.mq=[];$('#modal').classList.remove('open');G.modalOpen=false;G.spec&&setSpec(false);const mk=myKey();const F=mk&&FAC(mk);const lead=mk&&leaderOf(mk);
- const alive=facKeys().filter(k=>!FAC(k).fallen).sort((a,b)=>facGuns(b).length-facGuns(a).length);const top=alive[0];
- const mine=mk?`${facName(mk)} · 군 ${facGuns(mk).length}개 · 금 ${Math.floor(F.gold||0)}${top===mk?' · <b>천하에서 가장 큰 세력</b>':''}`:'세력 없음';
- const rank=alive.slice(0,5).map((k,i)=>`${i+1}. ${facName(k)} (군 ${facGuns(k).length})`).join('<br>');
- showEvent(`${END_Y}년, 한 시대가 끝났다`,`<b>${ME.name}</b> (${age(ME)}세) · ${ME.title||''}<br>명성 ${Math.floor(PL.prestige)} · 가문 명성 ${Math.floor(PL.house||0)}<br>${mine}<hr style="border:0;border-top:1px solid #c9b48a;margin:8px 0">천하의 형세<br>${rank}`,
+function myGuns(){const k=plSide();if(!k)return [];return myKey()?facGuns(k):heldBy(ME.id)}
+function scoreOf(){const k=plSide();const L=[];const add=(n,v)=>{v=Math.round(v);if(v)L.push([n,v])};
+ const gs=myGuns();add(myKey()?`다스리는 군 ${gs.length}개`:`내 영지 ${gs.length}개`,gs.length*(myKey()?15:25));
+ if(k&&!myKey())add(`섬기는 세력 (${facName(k)}) 군 ${facGuns(k).length}개`,facGuns(k).length*3);
+ add(`명성 ${Math.floor(PL.prestige)}`,PL.prestige);add(`가문 명성 ${Math.floor(PL.house||0)}`,(PL.house||0)*3);
+ const lim=rankLimit(ME.title||'');add(`관직·작위 (${ME.title||'없음'})`,lim===Infinity?400:lim*4);
+ const gold=(myKey()?FAC(k).gold:0)+PL.gold;add(`재물 금 ${Math.floor(gold)}`,Math.min(300,gold/20));
+ const kin=[ME.spouse,...(ME.kids||[])].filter(id=>id&&C[id]&&C[id].alive).length;add(`살아 있는 가족 ${kin}명`,kin*10);
+ if(k){const rk=facKeys().filter(x=>!FAC(x).fallen).sort((a,b)=>facGuns(b).length-facGuns(a).length).indexOf(k);if(rk>=0&&rk<3)add(`천하 ${rk+1}위 세력`,[150,80,40][rk])}
+ if(G.unified)add('천하통일',1000);add(`빚 ${debtTotal()}`,-debtTotal()/10);
+ const tot=L.reduce((s,x)=>s+x[1],0);const gr=tot>=2000?'S':tot>=1200?'A':tot>=700?'B':tot>=350?'C':'D';return{L,tot,gr}}
+function scoreHtml(){const S=scoreOf();return `<div style="display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin:6px 0">${S.L.map(([n,v])=>`<span>${n}</span><span style="text-align:right">${v>0?'+':''}${v}</span>`).join('')}</div><hr style="border:0;border-top:1px solid #c9b48a;margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:18px"><b>종합 점수 ${S.tot}</b><b style="color:#9e2f25">${S.gr} 등급</b></div>`}
+function rankHtml(){return facKeys().filter(k=>!FAC(k).fallen).sort((a,b)=>facGuns(b).length-facGuns(a).length).slice(0,5).map((k,i)=>`${i+1}. ${facName(k)} (군 ${facGuns(k).length})`).join('<br>')}
+function gameEnd(){G.over=true;G.play=false;G.mq=[];$('#modal').classList.remove('open');G.modalOpen=false;G.spec&&setSpec(false);
+ showEvent(`${END_Y}년 ${END_M}월, 한 시대가 끝났다`,`<b>${ME.name}</b> (${age(ME)}세) · ${ME.title||''}${scoreHtml()}<div class="mut" style="margin-top:8px">천하의 형세<br>${rankHtml()}</div>`,
   [{t:'처음 메뉴로',s:'새 게임을 시작한다',f:()=>location.reload()},{t:'지도를 둘러본다',s:'시간은 더 흐르지 않는다',f:()=>{}}])}
-function yearly(){if(G.y>=END_Y){G.over=true;G.play=false;setTimeout(gameEnd,0);return}for(const k of (ME.kids||[])){const c=C[k];if(!c)continue;const f=c.focus||'학문';const map={무예:'기량',학문:'지능',정무:'관리',계책:'계책',교류:'매력',병법:'통솔'};const s=map[f];c.st[STATS.indexOf(s)]+=PL.servants.includes('교사')?2:1;if(age(c)===16)news(`${c.name}이(가) 성인이 되었다.`,true)}}
+function unifyCheck(){if(G.unified)return;const k=plSide();if(!k||FAC(k).fallen)return;const rest=facKeys().filter(x=>x!==k&&!FAC(x).fallen&&facGuns(x).length>0);if(rest.length)return;
+ G.unified=true;G.play=false;G.mq=[];$('#modal').classList.remove('open');G.modalOpen=false;const sp=G.spec;sp&&setSpec(false);
+ showEvent('🏆 천하통일',`${G.y}년 ${G.m}월, <b>${facName(k)}</b>이(가) 천하를 하나로 아울렀다.${myKey()?'':`<br>${ME.name}은(는) 그 공신으로 이름을 남긴다.`}${scoreHtml()}`,
+  [{t:'이어서 한다',s:`${END_Y}년 ${END_M}월까지 계속 다스린다. 끝날 때 점수를 다시 매긴다`,f:()=>{G.play=true}},{t:'처음 메뉴로',s:'새 게임을 시작한다',f:()=>location.reload()}])}
+
+function yearly(){for(const k of (ME.kids||[])){const c=C[k];if(!c)continue;const f=c.focus||'학문';const map={무예:'기량',학문:'지능',정무:'관리',계책:'계책',교류:'매력',병법:'통솔'};const s=map[f];c.st[STATS.indexOf(s)]+=PL.servants.includes('교사')?2:1;if(age(c)===16)news(`${c.name}이(가) 성인이 되었다.`,true)}}
 function birth(mom){goalXp('family',25);const boy=R()<.5;const sur=ME.name[0];const k=mkChar({id:'kid'+(genId++),mother:mom.id,father:ME.id,name:boy?sur+pick(GIV):sur+'씨',g:boy?'m':'f',born:G.y,st:STATS.map(()=>ri(1,4)),tr:{선천:R()<.3&&ME.tr.선천.length?[pick(ME.tr.선천)]:(R()<.15?[pick(['총명','강건','미모'])]:[]),성격:[],육체:[]},loc:mom.loc,title:ME.name+'의 '+(boy?'아들':'딸'),kid:true});ME.kids.push(k.id);news(`${mom.name}이(가) ${boy?'아들':'딸'} <b>${k.name}</b>을(를) 낳았다!`,true)}
 const DUTY={'기병 조련':'mil','치안 순찰':'comm','농정 보좌':'agri'};
 function officeEvent(){const g=GUN[ME.office.gun];const evs=[
@@ -2957,7 +2972,7 @@ function intentOf(c){if(!c||c===ME)return null;const mineSide=(c.lord&&c.lord===
 // ================= 시작 =================
 let selC='liubei',selS='yellow';
 function renderStart(){if($('#swTut').classList.contains('on')){renderTut();return}if(!SCENS[selS])selS='yellow';const S=SCENS[selS];
- $('#scRow').innerHTML=Object.values(SCENS).sort((a,b)=>a.y-b.y||a.m-b.m).map(x=>`<div class="card sc ${x.id===selS?'sel':''}" data-s="${x.id}"><b>${x.n}</b><span class="yr">${x.y}년 ${x.m}월 1일 ~ ${END_Y}년</span></div>`).join('');
+ $('#scRow').innerHTML=Object.values(SCENS).sort((a,b)=>a.y-b.y||a.m-b.m).map(x=>`<div class="card sc ${x.id===selS?'sel':''}" data-s="${x.id}"><b>${x.n}</b><span class="yr">${x.y}년 ${x.m}월 1일 ~ ${END_Y}년 ${END_M}월 1일</span></div>`).join('');
  $('#scDesc').textContent=S.d;
  $('#chRow').innerHTML=`<div class="card ch off" data-tip="지도에서 아무 인물이나 고른다 (준비 중)"><span style="font-size:24px;line-height:44px">🗺</span><b>지도에서<br>선택</b></div>`+Object.keys(S.ch).map(k=>`<div class="card ch ${k===selC?'sel':''}" data-c="${k}">${face(C[k],44)}<b>${C[k].name}</b><span class="chip">${S.ch[k].chip}</span></div>`).join('');
  $('#chDesc').textContent=S.ch[selC]?S.ch[selC].d:'';
